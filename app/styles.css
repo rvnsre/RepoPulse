@@ -623,7 +623,7 @@ body.mini-open:not(.workspace-open):not(.insight-open) .island {
 body:not(.workspace-open) #expanded { background: transparent; }
 body:not(.workspace-open) .topbar {
   min-height: 0;
-  padding: 28px 36px 0;
+  padding: 20px 28px 0;
   border: 0;
 }
 .brand { flex: none; min-height: 26px; padding: 0; border: 0; }
@@ -680,8 +680,8 @@ body:not(.workspace-open) :is(.connection-dot,.status,.pick-range) {
   grid-template-columns: repeat(var(--feed-columns), minmax(0, 1fr));
   align-content: start;
   align-items: start;
-  column-gap: 48px;
-  row-gap: 32px;
+  column-gap: 28px;
+  row-gap: 24px;
   padding: 0;
   scrollbar-gutter: auto;
   scroll-padding: 0;
@@ -698,8 +698,8 @@ body:not(.workspace-open) :is(.connection-dot,.status,.pick-range) {
 }
 #discoveryPanel .repo-row::before { display: none; }
 #discoveryPanel .repo-identity { display: block; }
-#discoveryPanel .identity-title { gap: 14px; align-items: center; min-height: 48px; }
-#discoveryPanel .owner-avatar, #discoveryPanel .avatar-fallback { width: 48px; height: 48px; border-radius: 50%; }
+#discoveryPanel .identity-title { gap: 14px; align-items: center; min-height: 42px; }
+#discoveryPanel .owner-avatar, #discoveryPanel .avatar-fallback { width: 42px; height: 42px; border-radius: 50%; }
 #discoveryPanel .repo-name {
   flex: 0 1 auto;
   min-height: 0;
@@ -707,7 +707,7 @@ body:not(.workspace-open) :is(.connection-dot,.status,.pick-range) {
   border: 0;
   text-align: left;
   color: #fff;
-  font-size: calc(29px * var(--s));
+  font-size: calc(24px * var(--s));
   font-weight: 400;
   letter-spacing: -.02em;
   line-height: 1.1;
@@ -718,7 +718,7 @@ body:not(.workspace-open) :is(.connection-dot,.status,.pick-range) {
 #discoveryPanel .repo-name:is(:hover,:active) { background: transparent; opacity: .75; }
 #discoveryPanel .repo-name:focus-visible { outline-offset: -1px; }
 #discoveryPanel .repo-description {
-  margin-top: 10px;
+  margin-top: 8px;
   color: #d4d4d4;
   font-size: calc(13px * var(--s));
   line-height: 1.45;
@@ -750,7 +750,7 @@ body:not(.workspace-open) footer {
   position: relative;
   justify-content: flex-start;
   min-height: 0;
-  padding: 36px 36px 22px;
+  padding: 20px 28px 16px;
   border: 0;
 }
 .feed-pagination {

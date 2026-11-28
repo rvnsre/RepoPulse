@@ -154,9 +154,9 @@ function ultimateInsights(root){
 }
 function ultimateSettings(root){
  root.append(el('p',{class:'intro'},state.windowPolicy?.positioning==='compositor'?'Native Wayland: placement, stacking and global shortcuts depend on your compositor. XWayland is selected automatically when DISPLAY is available.':'Docked to the active display in device-independent pixels. Summon: Ctrl/Cmd+Shift+P.'));
- root.append(el('h3',{class:'subheading'},'After 8 minutes away'));
+ root.append(el('h3',{class:'subheading'},'After 2 minutes away'));
  const advice=el('div',{class:'settings-grid'});
- setting(advice,'idleAdvisor','Quiet work recommendations','One compact suggestion after 8 minutes with no keyboard or mouse activity. No focus stealing.');
+ setting(advice,'idleAdvisor','Quiet work recommendations','One compact suggestion after 2 minutes with no keyboard or mouse activity. No focus stealing.');
  setting(advice,'screenContext','Use active-window context (Windows)','Uses the category of a recognized foreground app while enabled. Window titles and browser activity are never read. Other systems use your selected topic.');
  setting(advice,'workTopic','Work topic fallback','','select',Object.entries(state.topics).map(([key,t])=>[key,t.label]));
  advice.append(btn('Preview recommendation',async()=>{adopt(await api.previewInsight());render();},'secondary'));root.append(advice,el('p',{class:'intro'},'Context: '+state.contextStatus+'. Automatic suggestions pause while locked, hidden or in a workspace.'));
@@ -186,7 +186,7 @@ function ultimateSettings(root){
  setting(grid,'cardStyle','Card appearance','','select',[['soft','Soft'],['outlined','Outlined'],['flat','Flat']]);
  setting(grid,'roundness','Corner shape','','select',[[12,'Tight'],[20,'Balanced'],[28,'Rounded']]);root.append(grid);
  const presets=el('div',{class:'stack'});
- for(const [name,prefs]of [['Focus',{visibleRows:1,showCommands:false,autoHide:false,motionPreset:'calm',quietMode:true}],['Research',{visibleRows:3,showCommands:true,showDescriptions:true,autoHide:false,showBadges:true}],['Compact',{visibleRows:2,panelWidth:920,showCommands:true,autoHide:true,density:'compact',hoverExpand:true,collapseOnLeave:true,hideDelay:0,hoverDelay:0,motionDuration:80,motionPreset:'snappy'}],['Balanced',{visibleRows:2,showCommands:true,autoHide:true,hoverExpand:true,motionPreset:'fluid',quietMode:false,density:'comfortable'}]])presets.append(btn(name+' preset',()=>changeSettings(prefs),'secondary'));
+ for(const [name,prefs]of [['Focus',{visibleRows:1,showCommands:false,autoHide:false,motionPreset:'calm',quietMode:true}],['Research',{visibleRows:3,showCommands:true,showDescriptions:true,autoHide:false,showBadges:true}],['Compact',{visibleRows:2,panelWidth:760,showCommands:true,autoHide:true,density:'compact',hoverExpand:true,collapseOnLeave:true,hideDelay:0,hoverDelay:0,motionDuration:80,motionPreset:'snappy'}],['Balanced',{visibleRows:2,showCommands:true,autoHide:true,hoverExpand:true,motionPreset:'fluid',quietMode:false,density:'comfortable'}]])presets.append(btn(name+' preset',()=>changeSettings(prefs),'secondary'));
  presets.append(btn(uFocusUntil>Date.now()?'Stop focus session':'Start focus session',ultimateFocus,'primary'),btn('Pause hiding / 5 minutes',()=>islandController.pause(300000),'secondary'),btn('Resume hiding',()=>islandController.pause(0),'secondary'));root.append(presets);
  root.append(el('p',{class:'intro'},'Ultimate shortcuts: Ctrl/Cmd+K command palette, Q queue, P pin, D details, F focus session, ? command help. Hover expansion respects the reduced-motion preference.'));
 }

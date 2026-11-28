@@ -60,11 +60,11 @@ async function foreground({platform=process.platform,exec}={}){
 }
 class IdleGate{
  constructor(){this.issued=false;this.snoozeUntil=0;}
- dismiss(now=Date.now()){this.issued=true;this.snoozeUntil=now+480000;}
+ dismiss(now=Date.now()){this.issued=true;this.snoozeUntil=now+120000;}
  tick(idleSeconds,{enabled=true,locked=false,busy=false,now=Date.now()}={}){
   if(!Number.isFinite(idleSeconds)||idleSeconds<0)return false;
   if(idleSeconds<15)this.issued=false;
-  if(!enabled||locked||busy||this.issued||now<this.snoozeUntil||idleSeconds<480)return false;
+  if(!enabled||locked||busy||this.issued||now<this.snoozeUntil||idleSeconds<120)return false;
   this.issued=true;return true;
  }
 }
