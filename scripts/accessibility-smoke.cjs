@@ -37,7 +37,7 @@ async function main(){
  await until('dynamicScheduler.enabled');
  await evaluate("document.getElementById('liveToggle').click()");await until('!dynamicScheduler.enabled');
  await evaluate("document.getElementById('next').focus();document.getElementById('next').click()");
- await until("document.getElementById('toast').textContent.includes('eligible repositories remain.')");
+ await until("document.getElementById('toast').hidden && document.getElementById('announcer').textContent.includes('new repositories shown.')");
  assert.equal(await evaluate("document.activeElement.id"),'next');
  await evaluate("openDrawer('settings')");
  await until("!!document.querySelector('select[aria-label=\"Minimum stars\"]')");
