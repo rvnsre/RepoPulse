@@ -64,9 +64,9 @@ function applyMode(){
  $('edgeReveal').setAttribute('aria-expanded',String(expanded));$('menu').setAttribute('aria-expanded',String(drawer));
 }
 function desiredHeight(){
- if(!expanded)return state.windowPolicy?.reveal?.height??15;
+ if(!expanded)return state.windowPolicy?.reveal?.height??12;
  if(drawer||insightOpen||miniOpen)return undefined;
- if(state.settings.textScale===100)return 295;
+ if(state.settings.textScale===100)return 240;
  const feed=$('feed'),style=getComputedStyle(feed),columns=Number(style.getPropertyValue('--feed-columns'))||1,rows=[];
  [...feed.querySelectorAll('.repo-slot')].forEach((slot,index)=>{
   const row=Math.floor(index/columns);
@@ -170,7 +170,7 @@ function updateMini(preferredId=miniRepoId){
  if(text.textContent!==summary){text.textContent=summary;text.title=summary;}
  fitMiniSummary();
  $('miniLink').disabled=!repo;
- const label=tag?'Open '+tag+' on GitHub':'Open GitHub releases';
+ const label='Open repository on GitHub';
  $('miniLink').title=label;
  $('miniLink').setAttribute('aria-label',label);
  const avatar=$('miniAvatar'),key=id+':'+(repo?.avatar_url||'');
@@ -269,7 +269,7 @@ function row(repo,index){
  const summary=el('div',{class:'repo-summary'});
  if(state.settings.showDescriptions)summary.append(el('p',{class:'repo-description'},repo.description));
  if(state.settings.showReasons)summary.append(el('p',{class:'repo-reason'},repo.reason||'A widely adopted project.'));
- identity.insertBefore(summary,extra.parentNode===identity?extra:null);
+ identity.insertBefore(summary,meta);
  article.append(identity);
  article.addEventListener('contextmenu',event=>{event.preventDefault();choose(repo.id);run(()=>openDrawer('details'));});article.addEventListener('focusin',()=>choose(repo.id));article.addEventListener('pointerdown',()=>choose(repo.id));article.classList.toggle('selected',selectedId===repo.id);queueMicrotask(()=>void requestActivity(repo));return article;
 }
@@ -382,7 +382,7 @@ setting(grid,'density','Density','','select',[['comfortable','Comfortable'],['co
  setting(display,'toastSeconds','Message duration','','select',[[3,'3 seconds'],[5,'5 seconds'],[8,'8 seconds']]);
  for(const [key,title,description]of [['showCommands','Show source commands','Hide code blocks for a calmer feed.'],['showDescriptions','Show descriptions','Keep or hide project summaries.'],['showReasons','Show relevance explanations','Explain why a project is recommended.'],['shortcuts','Keyboard shortcuts','Disable letter shortcuts if preferred.'],['exactStars','Exact star counts','Display full cached counts instead of compact notation.'],['uniqueHistory','Unique history view','Show only the newest visit per project.']])setting(display,key,title,description);
  root.append(el('h3',{class:'subheading'},'Appearance'),display,el('h3',{class:'subheading'},'Discovery and startup'),grid);
- const resets=el('div',{class:'stack'});resets.append(btn('Reset appearance',()=>changeSettings({textScale:100,motion:'system',motionDuration:80,visibleRows:2,panelWidth:967,showCommands:true,showDescriptions:true,showOwners:true,showReasons:false,wrapNames:true,codeWrap:true,theme:'reference',density:'compact',opacity:100,reducedMotion:false}),'secondary'),btn('Reset feed filters',()=>changeSettings({minStars:catalogMinimum(),languages:[]}),'secondary'));root.append(resets);
+ const resets=el('div',{class:'stack'});resets.append(btn('Reset appearance',()=>changeSettings({textScale:100,motion:'system',motionDuration:80,visibleRows:2,panelWidth:788,showCommands:true,showDescriptions:true,showOwners:true,showReasons:false,wrapNames:true,codeWrap:true,theme:'reference',density:'compact',opacity:100,reducedMotion:false}),'secondary'),btn('Reset feed filters',()=>changeSettings({minStars:catalogMinimum(),languages:[]}),'secondary'));root.append(resets);
  ultimateSettings(root);
  if(api.testNotification){
   const messages={shown:'Test notification sent.',requested:'Notification requested. Check your system notification center.',failed:'System notification failed. Check OS permissions for RepoPulse.',unavailable:'System notifications are unavailable.'};
@@ -477,7 +477,7 @@ listen($('miniExpand'),'click',()=>run(async()=>{
 listen($('miniIsland'),'click',event=>{if(event.target===$('miniIsland'))$('miniExpand').click();});
 listen($('miniLink'),'click',()=>run(async()=>{
  const repo=compactRepo();
- if(repo)await api.open(repo.id,'latest-release');
+ if(repo)await api.open(repo.id,'repository');
 }));
 listen($('toggle'),'click',()=>run(()=>drawer?closeDrawer():openDrawer('commands')));
 listen($('collapse'),'click',()=>run(async()=>{insightOpen=false;expanded=false;drawer=false;await windowMode();}));
@@ -562,4 +562,4 @@ listen(window,'keydown',e=>{
 })().catch(e=>toast(e.message));
 
 
-function renderSync(){if(!state)return;if($('planStatus'))$('planStatus').textContent=state.license?.active?'Pro':'Free';const sync=FeedUI.sync(state);const remaining=Math.max(0,Math.ceil(((state.rateLimitUntil||0)-Date.now())/60000));$('status').textContent=remaining?'GitHub rate limit · retry in '+remaining+'m':sync.label;$('status').title=state.lastError||'Latest successful GitHub catalog sync. Release check times appear on each repository card.';$('connectionDot').dataset.status=sync.tone;document.body.dataset.platform=state.platform;document.body.classList.toggle('opaque-surface',state.windowPolicy?.transparent===false);document.body.classList.toggle('docked',true);document.documentElement.style.setProperty('--surface-padding',(state.windowPolicy?.padding??8)+'px');$('commandButton').textContent=FeedUI.shortcut(state.platform);$('commandButton').title='Command palette ('+FeedUI.shortcut(state.platform)+')';$('commandButton').setAttribute('aria-label',$('commandButton').title);for(const repo of repos()){for(const node of document.querySelectorAll('[data-repo-id="'+repo.id+'"] .feed-activity'))fillActivity(repo,node);for(const node of document.querySelectorAll('[data-repo-id="'+repo.id+'"] .star-velocity'))node.textContent=starTrend(repo);}}
+function renderSync(){if(!state)return;if($('planStatus'))$('planStatus').textContent=state.license?.active?'Pro':'Free';if($('systemInfo'))$('systemInfo').textContent='SYS: '+state.systemLabel;const sync=FeedUI.sync(state);const remaining=Math.max(0,Math.ceil(((state.rateLimitUntil||0)-Date.now())/60000));$('status').textContent=remaining?'GitHub rate limit · retry in '+remaining+'m':sync.label;$('status').title=state.lastError||'Latest successful GitHub catalog sync. Release check times appear on each repository card.';$('connectionDot').dataset.status=sync.tone;document.body.dataset.platform=state.platform;document.body.classList.toggle('opaque-surface',state.windowPolicy?.transparent===false);document.body.classList.toggle('docked',true);document.documentElement.style.setProperty('--surface-padding',(state.windowPolicy?.padding??8)+'px');$('commandButton').textContent=FeedUI.shortcut(state.platform);$('commandButton').title='Command palette ('+FeedUI.shortcut(state.platform)+')';$('commandButton').setAttribute('aria-label',$('commandButton').title);for(const repo of repos()){for(const node of document.querySelectorAll('[data-repo-id="'+repo.id+'"] .feed-activity'))fillActivity(repo,node);for(const node of document.querySelectorAll('[data-repo-id="'+repo.id+'"] .star-velocity'))node.textContent=starTrend(repo);}}

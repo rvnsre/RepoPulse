@@ -864,3 +864,39 @@ body:not(.workspace-open) #next {display:flex;align-items:center;gap:5px;min-hei
 body:not(.workspace-open) #notifications {position:absolute;bottom:0;left:0;right:0;}
 @media (max-width:490px) {#discoveryPanel #feed {--feed-columns:1;grid-auto-rows:110px;}#discoveryPanel .repo-name {font-size:24px;}}
 @media (forced-colors:active) {#island,#island * {color:CanvasText!important;background-color:Canvas!important;}}
+
+/* V17.1: user-specified reference coordinates in DIP. */
+body.collapsed #edgeReveal, #edgeReveal .edge-content {border-radius:0 0 6px 6px;}
+body.collapsed #edgeReveal {clip-path:inset(0 round 0 0 6px 6px);}
+#edgeReveal .edge-content {padding:0 4px;gap:3px;font-size:6px;}
+.edge-content svg {width:11px;height:11px;}
+body.mini-open:not(.workspace-open):not(.insight-open) .island {border-radius:24px;}
+#miniIsland {position:relative;padding:0;gap:0;height:52px;}
+#miniExpand {position:static;min-height:0;height:52px;display:block;}
+#miniAvatar {position:absolute;left:9px;top:10px;width:32px;height:32px;}
+.mini-author {position:absolute;left:45px;top:19px;width:29px;max-width:29px;}
+.mini-author span {font-size:6px;}.mini-author svg {width:6px;height:6px;}#miniTitle {font-size:8px;}
+.mini-summary-frame {position:absolute;left:75px;top:50%;transform:translateY(-50%);width:190px;max-height:27px;}
+#miniSummary,#miniSummary[data-fit] {font-size:7px;line-height:9px;-webkit-line-clamp:3;}
+#miniLink {position:absolute;left:282px;top:10px;width:32px;height:32px;margin:0;}
+#miniLink svg {width:22px;height:22px;}
+body:not(.workspace-open):not(.mini-open):not(.collapsed):not(.insight-open) .island {border-radius:0 0 24px 24px;}
+body:not(.workspace-open):not(.mini-open):not(.collapsed):not(.insight-open) .topbar {height:36px;padding:12px 15px 0;align-items:flex-start;}
+body:not(.workspace-open) .brand {height:17px;min-height:17px;gap:3px;}
+body:not(.workspace-open) .brand svg {width:17px;height:17px;}
+body:not(.workspace-open) .brand b {font-size:16px;line-height:17px;}
+body:not(.workspace-open) .brand b span {font-size:9px;}
+body:not(.workspace-open) #planStatus,body:not(.workspace-open) .feed-heading {display:none;}
+body:not(.workspace-open) #discoveryPanel {padding:12px 28px 0;}
+body:not(.workspace-open) #discoveryPanel #feed {grid-template-columns:repeat(2,minmax(0,1fr));column-gap:56px;row-gap:0;grid-auto-rows:83px;overflow:hidden;}
+#discoveryPanel .identity-title {height:38px;min-height:38px;gap:8px;align-items:center;}
+#discoveryPanel .repo-slot:nth-child(odd) .identity-title {padding-left:4px;}
+#discoveryPanel .owner-avatar,#discoveryPanel .avatar-fallback {width:38px;height:38px;}
+#discoveryPanel .repo-name {font-size:24px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;}
+#discoveryPanel .repo-description {font-size:10px;line-height:11px;margin:5px 0 0;min-height:22px;max-height:22px;}
+#discoveryPanel .repo-meta {font-size:10px;line-height:11px;margin:3px 0 0;}
+body:not(.workspace-open) .feed-pagination {top:10px;right:11px;}
+body:not(.workspace-open) #next {width:78px;height:25px;min-height:25px;font-size:16px;padding:0;justify-content:center;gap:4px;}
+#next svg {width:17px;height:17px;}
+#systemInfo {position:fixed;left:24px;top:226px;font-size:7px;line-height:9px;color:#fff;}
+body.workspace-open #systemInfo {display:none;}

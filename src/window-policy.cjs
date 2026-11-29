@@ -10,13 +10,13 @@ function activeDisplay(screen){try{return screen.getDisplayNearestPoint(screen.g
 function topAnchor(display){return{cx:display.workArea.x+display.workArea.width/2,y:display.workArea.y};}
 function dockShape(width,height,mode='panel'){
  const w=Math.max(1,Math.round(width)),h=Math.max(1,Math.round(height));
- const hidden=mode==='collapsed'||mode===true&&w<=117&&h<=15;
+ const hidden=mode==='collapsed'||mode===true&&w<=95&&h<=12;
  const pill=mode==='mini'||mode===true;
  const shapeWidth=w;
  const top=0;
  const shapeHeight=h;
  const left=Math.floor((w-shapeWidth)/2);
- const radius=Math.min(hidden?10:pill?30:30,Math.floor(shapeWidth/2),Math.floor(shapeHeight/2));
+ const radius=Math.min(hidden?6:24,Math.floor(shapeWidth/2),Math.floor(shapeHeight/2));
  if(!radius)return [{x:left,y:top,width:shapeWidth,height:shapeHeight}];
  const rows=[],upper=pill&&!hidden?radius:0;
  for(let y=0;y<shapeHeight;y++){
