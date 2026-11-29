@@ -809,3 +809,13 @@ body:not(.workspace-open) footer { padding-inline: 18px; }
  .owner-avatar,.repo-name,#next { transition: none !important; }
  #next:not(:disabled):hover,#next:not(:disabled):active,.repo-row:hover .owner-avatar { transform: none; }
 }
+
+/* V15.2: native compact activity strip; no invisible hit margin. */
+body.collapsed #edgeReveal {top:0; width:100%; height:100%; border-radius:0 0 12px 12px; background:#000; clip-path:inset(0 round 0 0 12px 12px);}
+#edgeReveal .edge-content {display:flex; align-items:center; justify-content:center; gap:8px; width:100%;height:100%;padding:0 8px; background:#000; border-radius:0 0 12px 12px; color:#fff; font-size:10px;line-height:1;}
+.edge-content b {flex:1; min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-weight:600;}
+.edge-content svg {width:16px;height:16px;flex:none;color:#fff;}
+body.mini-open:not(.workspace-open):not(.insight-open) .island {background:#000;border-color:transparent;}
+#miniLink {background:#303030;}
+#miniLink svg {width:27px;height:27px;}
+.mini-author span {color:#eee;}

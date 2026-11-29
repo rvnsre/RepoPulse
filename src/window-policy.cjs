@@ -10,15 +10,15 @@ function activeDisplay(screen){try{return screen.getDisplayNearestPoint(screen.g
 function topAnchor(display){return{cx:display.workArea.x+display.workArea.width/2,y:display.workArea.y};}
 function dockShape(width,height,mode='panel'){
  const w=Math.max(1,Math.round(width)),h=Math.max(1,Math.round(height));
- const hidden=mode==='collapsed'||mode===true&&w<=120&&h<=16;
+ const hidden=mode==='collapsed'||mode===true&&w<=160&&h<=20;
  const pill=mode==='mini'||mode===true;
- const shapeWidth=hidden?Math.min(68,w):w;
- const top=hidden?Math.min(2,h-1):0;
- const shapeHeight=hidden?Math.min(5,h-top):h;
+ const shapeWidth=w;
+ const top=0;
+ const shapeHeight=h;
  const left=Math.floor((w-shapeWidth)/2);
  const radius=Math.min(pill||hidden?Math.floor(shapeHeight/2):28,Math.floor(shapeWidth/2),Math.floor(shapeHeight/2));
  if(!radius)return [{x:left,y:top,width:shapeWidth,height:shapeHeight}];
- const rows=[],upper=pill||hidden?radius:0;
+ const rows=[],upper=pill&&!hidden?radius:0;
  for(let y=0;y<shapeHeight;y++){
   const distance=Math.max(0,upper-y-.5,y+.5-(shapeHeight-radius));
   const inset=Math.min(Math.floor((shapeWidth-1)/2),Math.round(radius-Math.sqrt(radius*radius-distance*distance)));

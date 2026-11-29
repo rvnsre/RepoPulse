@@ -152,14 +152,17 @@ function compactRepo(id=miniRepoId){
  return current||UI.dockModel(picks,selectedId).repo;
 }
 function updateMini(preferredId=miniRepoId){
- if(!miniOpen)return;
+ if(!state)return;
  const repo=compactRepo(preferredId),id=repo?.id??null,changed=miniRepoId!==id;
  miniRepoId=id;
+ const [owner,repoName]=(repo?.full_name||'GitHub/RepoPulse').split('/');
+ $('edgeOwner').textContent=owner;$('edgeRepo').textContent=repoName;
+ if(!miniOpen)return;
  const release=state.releaseMetadata?.[id];
  const tag=release?.fullName===repo?.full_name?release?.tag:null;
  const text=$('miniSummary');
  const summary=repo?UI.compactSummary(repo.description):'Open the panel to discover projects.';
- $('miniTitle').textContent=repo?.full_name.split('/')[1]||'RepoPulse';
+ $('miniTitle').textContent=owner;
  $('miniTitle').title=repo?.full_name||'RepoPulse';
  if(text.textContent!==summary){text.textContent=summary;text.title=summary;}
  fitMiniSummary();
@@ -182,20 +185,20 @@ function updateMini(preferredId=miniRepoId){
  }
 }
 function syncMiniTimer(){
- if(!miniOpen||document.hidden){
+ if((expanded&&!miniOpen)||insightOpen||document.hidden){
   clearInterval(miniTimer);miniTimer=null;
   miniAnimation?.cancel();
-  if(!miniOpen)miniRepoId=null;
   return;
  }
  updateMini();
  if(miniTimer!==null)return;
  miniTimer=setInterval(()=>{
+  if(document.hidden||morphing||miniOpen&&($('miniIsland').matches(':hover')||$('miniIsland').contains(document.activeElement)))return;
   const picks=compactProjects();
   if(picks.length<2)return;
   const index=picks.findIndex(repo=>repo.id===miniRepoId);
   updateMini(picks[(index+1)%picks.length].id);
- },5000);
+ },4000);
 }
 function updateActions(){
  const repo=selected();
