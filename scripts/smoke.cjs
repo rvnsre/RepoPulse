@@ -15,7 +15,7 @@ async function smoke({app,window,store,resize,TOPICS,snapshot}){
  console.log('Native withheld-frame regression passed: cards and status render without compositor callbacks.');
  window.show();window.focus();window.webContents.focus();
  await new Promise(r=>setTimeout(r,500));let dimensions=await evaluate(`({rows:document.querySelectorAll('.repo-row').length,width:innerWidth,height:innerHeight,natural:document.getElementById('expanded').scrollHeight,island:document.getElementById('island').offsetHeight,footer:document.querySelector('footer').getBoundingClientRect().bottom})`);
- assert.equal(dimensions.rows,4);assert.ok(dimensions.width>=886&&dimensions.width<=886);assert.ok(dimensions.height<=650,JSON.stringify(dimensions));assert.ok(dimensions.footer<=dimensions.height+1,JSON.stringify(dimensions));
+ assert.equal(dimensions.rows,4);assert.ok(dimensions.width===967);assert.ok(dimensions.height<=650,JSON.stringify(dimensions));assert.ok(dimensions.footer<=dimensions.height+1,JSON.stringify(dimensions));
 
  async function capture(name){
   window.show();window.focus();window.webContents.focus();let png=null;
@@ -45,12 +45,12 @@ async function smoke({app,window,store,resize,TOPICS,snapshot}){
   inline:boxes[0].top===boxes[1].top&&boxes[0].left<boxes[1].left,
   systemLabelRemoved:document.querySelector('#systemInfo')===null,fourth:boxes[2].top===boxes[3].top&&boxes[3].bottom<=f.getBoundingClientRect().bottom+2
  };})()`);
- assert.deepEqual(grid,{distinct:4,columns:2,rowGap:'24px',columnGap:'28px',inline:true,systemLabelRemoved:true,fourth:true});
+ assert.deepEqual(grid,{distinct:4,columns:2,rowGap:'5px',columnGap:'42px',inline:true,systemLabelRemoved:true,fourth:true});
  await capture('desktop-preview.png');
  await evaluate("document.getElementById('miniButton').click()");
  await until(()=>evaluate("!document.getElementById('miniIsland').hidden"));
- assert.equal(window.getBounds().height,74);
- assert.equal(window.getBounds().width,520);
+ assert.equal(window.getBounds().height,64);
+ assert.equal(window.getBounds().width,403);
  const first=store.state.daily.repos[0],second=store.state.daily.repos[1];
  const releaseUrl=require('../src/navigation.cjs').destination(first,'latest-release',store.state.releaseMetadata?.[first.id]);
  await evaluate("document.getElementById('miniLink').click()");
@@ -75,7 +75,7 @@ async function smoke({app,window,store,resize,TOPICS,snapshot}){
  await evaluate(`window.originalRow=document.querySelector('.repo-row');document.querySelector('[data-action=save]').focus();document.querySelector('[data-action=save]').click()`);await until(()=>store.state.saved.length===1);await new Promise(r=>setTimeout(r,100));
  assert.equal(await evaluate(`window.originalRow===document.querySelector('.repo-row')`),true,'Saving must retain the row DOM');
  const fonts=await evaluate(`({description:parseFloat(getComputedStyle(document.querySelector('.repo-description')).fontSize),heading:parseFloat(getComputedStyle(document.querySelector('.repo-name')).fontSize),overflow:document.documentElement.scrollWidth>innerWidth})`);
- assert.deepEqual(fonts,{description:13,heading:24,overflow:false});
+ assert.deepEqual(fonts,{description:12,heading:30,overflow:false});
  await evaluate(`document.querySelector('.repo-name').click()`);await until(()=>store.state.history.length===1);
  assert.equal(snapshot().lastExternal.url,'https://github.com/'+first.full_name);assert.equal(snapshot().lastExternal.kind,'repository');assert.notEqual(store.state.daily.repos[0].id,first.id);assert.equal(store.state.daily.repos[1].id,second.id);
  await until(()=>evaluate(`!!document.querySelector('.toast-undo')`));await evaluate(`document.querySelector('.toast-undo').click()`);await until(()=>store.state.daily.repos[0].id===first.id);
@@ -151,9 +151,9 @@ async function smoke({app,window,store,resize,TOPICS,snapshot}){
  await until(()=>evaluate("document.body.classList.contains('collapsed')&&document.getElementById('expanded').hidden"));
  await capture('collapsed-preview.png');
 
- assert.ok(window.getBounds().width<=160&&window.getBounds().height<=20,JSON.stringify(window.getBounds()));
+ assert.ok(window.getBounds().width<=117&&window.getBounds().height<=15,JSON.stringify(window.getBounds()));
  const edge=await evaluate("({bar:getComputedStyle(document.getElementById('edgeReveal')).display,header:getComputedStyle(document.querySelector('.topbar')).display,line:document.querySelector('#edgeReveal span').getBoundingClientRect().height})");
- assert.equal(edge.header,'none');assert.notEqual(edge.bar,'none');assert.equal(edge.line,20);
+ assert.equal(edge.header,'none');assert.notEqual(edge.bar,'none');assert.equal(edge.line,15);
  await capture('edge-hidden-preview.png');
  const edgeHistory=store.state.history.length;
  await evaluate("document.getElementById('edgeReveal').click()");
@@ -161,11 +161,11 @@ async function smoke({app,window,store,resize,TOPICS,snapshot}){
  assert.equal(store.state.history.length,edgeHistory,'Reveal handle opens the panel, never a repository');
  await evaluate("miniOpen=false;expanded=false;windowMode()");
  await until(()=>evaluate("document.body.classList.contains('collapsed')"));
- console.log('11.6 hidden handle passed: 160x20 native footprint, 20px strip, no header and accessible click reveal.');
+ console.log('11.6 hidden handle passed: 117x15 native footprint, 15px strip, no header and accessible click reveal.');
 
 
  await movePointer(-20,-20);
- await movePointer(80,4);
+ await movePointer(58,4);
  await until(()=>evaluate("!document.getElementById('miniIsland').hidden"));
  await new Promise(r=>setTimeout(r,500));
  const growth=await evaluate("getComputedStyle(document.getElementById('island')).transform");
@@ -335,25 +335,25 @@ async function smoke({app,window,store,resize,TOPICS,snapshot}){
 
  // Reproduce the reported defect: a pending sync and stale keyboard focus must not pin the feed.
  await evaluate("window.pulse.settings({autoHide:true,collapseOnLeave:true,hideDelay:80,hoverDelay:0,keepOnFocus:true,motion:'full',windowMotionDuration:160})");
- await moveScreen(0,100);await until(()=>window.getBounds().height<=20);
+ await moveScreen(0,100);await until(()=>window.getBounds().height<=15);
  const activation=window.getBounds(),center=activation.x+activation.width/2;
  await moveScreen(center,activation.y+22);await new Promise(r=>setTimeout(r,150));
- assert.ok(window.getBounds().height<=20,'Invisible padding immediately below the indicator must not reveal the island');
- await moveScreen(center+82,activation.y+4);await new Promise(r=>setTimeout(r,150));
- assert.ok(window.getBounds().height<=20,'Neighboring browser tabs must not reveal the island');
+ assert.ok(window.getBounds().height<=15,'Invisible padding immediately below the indicator must not reveal the island');
+ await moveScreen(center+60,activation.y+4);await new Promise(r=>setTimeout(r,150));
+ assert.ok(window.getBounds().height<=15,'Neighboring browser tabs must not reveal the island');
  await moveScreen(center,activation.y+4);await until(()=>evaluate("!document.getElementById('miniIsland').hidden"));
  await evaluate("document.getElementById('miniExpand').click()");
  await until(()=>evaluate("!document.getElementById('expanded').hidden"));
  await evaluate("document.dispatchEvent(new KeyboardEvent('keydown',{key:'Control'}));window.actualRefresh=api.refresh;api.refresh=()=>new Promise(resolve=>window.finishPendingRefresh=resolve);document.getElementById('refresh').click()");
  await until(()=>evaluate("busy===true"));
- await moveScreen(0,100);await until(()=>window.getBounds().height<=20);
+ await moveScreen(0,100);await until(()=>window.getBounds().height<=15);
  assert.equal(await evaluate("islandController.status().held"),false,'Background sync cannot hold hiding');
  await evaluate("api.refresh=window.actualRefresh;window.finishPendingRefresh({state,error:null})");
  await until(()=>evaluate("busy===false"));
- assert.ok(window.getBounds().height<=20);
+ assert.ok(window.getBounds().height<=15);
  await moveScreen(center,activation.y+4);await until(()=>evaluate("!document.getElementById('miniIsland').hidden"));
  await new Promise(r=>setTimeout(r,200));assert.equal(await evaluate("document.body.classList.contains('collapsed')"),false);
- await moveScreen(0,100);await until(()=>window.getBounds().height<=20);
+ await moveScreen(0,100);await until(()=>window.getBounds().height<=15);
  console.log('11.6 native regression passed: background sync and stale keyboard focus cannot prevent hiding; only top-center entry reveals; physical leave hides again.');
  await evaluate("window.pulse.settings({autoHide:false,dynamicRefresh:false})");
  await evaluate("miniOpen=false;expanded=true;windowMode()");
