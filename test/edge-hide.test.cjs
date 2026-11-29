@@ -31,8 +31,8 @@ test('The visible 95×12 indicator is the endpoint of the morph on the same cent
  const area={x:0,y:0,width:1920,height:1080};
  const panel=L.bounds(area,{},'panel'),small=M.revealBounds(L.bounds(area,{},'collapsed'));
  assert.deepEqual(small,{x:913,y:0,width:95,height:12});
- assert.match(M.transform(panel,small,8,0),/^translate\(0px,0px\) scale\(/);
- assert.match(M.transform(small,panel,0,8),/^translate\(0px,0px\) scale\(/);
+ assert.equal(M.transform(panel,small,8,0),`translate(${small.x+small.width/2-panel.x-panel.width/2}px,${small.y-panel.y}px) scale(${small.width/(panel.width-16)},${small.height/(panel.height-8)})`);
+ assert.equal(M.transform(small,panel,0,8),`translate(${panel.x+panel.width/2-small.x-small.width/2}px,${panel.y-small.y}px) scale(${(panel.width-16)/small.width},${(panel.height-8)/small.height})`);
 });
 test('A delayed reveal is cancelled immediately on a real pointer exit',()=>{let task,expanded=0;const c=new Controller({setTimer:fn=>{task=fn;return 1;},clearTimer:()=>{task=null;},onExpand:()=>expanded++});c.configure({hoverExpand:true,hoverDelay:80},'collapsed');c.enter();c.leave();assert.equal(task,null);assert.equal(expanded,0);c.destroy();});
 
