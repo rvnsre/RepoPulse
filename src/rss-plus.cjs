@@ -5,8 +5,9 @@ const CHECKOUT='https://ravansariyev.gumroad.com/l/rss';
 const PRODUCT_ID='2fUpm0yYjNHhRoLT597Reg==';
 const VERIFY='https://api.gumroad.com/v2/licenses/verify';
 const RECHECK=6*60*60*1000;
-const RETRY=RECHECK;
-const OFFLINE=14*24*60*60*1000;
+const RETRY=60000;
+const MAX_USES=2;
+const OFFLINE=7*24*60*60*1000;
 
 function normalizeKey(value){
  if(typeof value!=='string'||value.length>256)return null;
@@ -36,7 +37,8 @@ function assess(body,now){
  if(!plus&&!monthlyPaidFallback)return {status:'wrong-plan'};
  if(p.refunded||p.chargebacked||p.disputed&&!p.dispute_won||p.test||p.is_test||p.license_disabled)
   return {status:'inactive'};
- const dates=[p.subscription_ended_at,p.subscription_cancelled_at,p.subscription_failed_at].filter(value=>value!=null);
+ if(p.subscription_ended_at!=null||p.subscription_failed_at!=null)return {status:'inactive'};
+ const dates=[p.subscription_cancelled_at].filter(value=>value!=null);
  const timestamps=dates.map(value=>Date.parse(value));
  if(timestamps.some(value=>!Number.isFinite(value)))return {status:'unavailable'};
  const endsAt=timestamps.length?Math.min(...timestamps):null;
@@ -44,16 +46,18 @@ function assess(body,now){
  return {status:'active',endsAt};
 }
 
-async function verify(key,fetcher=fetch,now=Date.now){
+async function verify(key,fetcher=fetch,now=Date.now,increment=false){
  key=normalizeKey(key);if(!key)return {status:'invalid-format'};
  try{
   const response=await fetcher(VERIFY,{
    method:'POST',redirect:'error',signal:AbortSignal.timeout(12000),
-   body:new URLSearchParams({product_id:PRODUCT_ID,license_key:key,increment_uses_count:'false'})
+   body:new URLSearchParams({product_id:PRODUCT_ID,license_key:key,increment_uses_count:String(increment)})
   });
   if(response.status===404)return {status:'not-found'};
   if(!response.ok)return {status:'unavailable'};
-  return assess(await response.json(),now());
+  const body=await response.json(),result=assess(body,now());
+  if(result.status==='active'&&(!Number.isSafeInteger(body.uses)||body.uses<0))return {status:'unavailable'};
+  return {...result,uses:body.uses};
  }catch{return {status:'unavailable'};}
 }
 
@@ -89,7 +93,7 @@ function createLicense({safeStorage,file,fetcher=fetch,now=Date.now}){
  }
  function snapshot(){
   const current=now();
-  const active=!!verified&&current<Math.min(verified.checkedAt+OFFLINE,verified.endsAt??Infinity);
+  const active=!!verified&&current>=verified.checkedAt&&current<Math.min(verified.checkedAt+OFFLINE,verified.endsAt??Infinity);
   return {active,persistent,endsAt:verified?.endsAt??null,checkedAt:verified?.checkedAt??null,
    status:active?(status==='unavailable'?'offline':'active'):status==='active'?'unverified':status};
  }
@@ -115,8 +119,14 @@ function createLicense({safeStorage,file,fetcher=fetch,now=Date.now}){
  async function activate(input){
   const candidate=normalizeKey(input);
   if(!candidate)return {status:'invalid-format',license:snapshot()};
+  if(pending)return {status:'busy',license:snapshot()};
+  if(candidate===key)return {status:(await refresh(true)).active?'active':snapshot().status,license:snapshot()};
   const revision=++generation;pending=revision;inflight=null;
-  const result=await verify(candidate,fetcher,now);
+  let result=await verify(candidate,fetcher,now);
+  if(revision===generation&&result.status==='active'){
+   if(result.uses>=MAX_USES)result={status:'limit-reached'};
+   else {result=await verify(candidate,fetcher,now,true);if(result.status==='active'&&result.uses>MAX_USES)result={status:'limit-reached'};}
+  }
   if(revision!==generation)return {status:'superseded',license:snapshot()};
   pending=0;
   if(result.status==='active'){

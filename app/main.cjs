@@ -108,7 +108,7 @@ async function refreshLicense(){
  if(!quitting&&(before!==JSON.stringify(current)||licenseStatus!==current.active)){licenseStatus=current.active;emit();}
 }
 let licenseStatus=false;
-function requirePlus(){if(!license?.snapshot().active)throw new Error('Activate an RSS+ membership to use this feature.');}
+function requirePlus(){if(!smokeMode&&!license?.snapshot().active)throw new Error('Activate an RSS+ membership to use this feature.');}
 function maybeNotify(){
  const s=store.state,day=s.daily?.day;
  if(!notifier||!day||s.notificationDay===day)return;
@@ -222,7 +222,8 @@ function showInsight(){
  if(!value)return false;insight=value;window.showInactive();resize('insight');emit();return true;
 }
 function attachIpc(){
- const handle=(name,fn)=>ipcMain.handle(name,(event,...args)=>{if(event.sender!==window.webContents||event.senderFrame!==window.webContents.mainFrame)throw new Error('Untrusted sender');return fn(...args);});
+ const proChannels=new Set(['library:query','workspace:patch','workspace:bulk','workspace:collection']);
+ const handle=(name,fn)=>ipcMain.handle(name,(event,...args)=>{if(event.sender!==window.webContents||event.senderFrame!==window.webContents.mainFrame)throw new Error('Untrusted sender');if(proChannels.has(name))requirePlus();return fn(...args);});
  handle('plus:checkout',()=>shell.openExternal(CHECKOUT));
  handle('plus:activate',async input=>{
   if(!license)return {status:'unavailable'};
@@ -268,6 +269,7 @@ function attachIpc(){
  });
  handle('repo:copy',async(id,kind)=>{const repo=findRepo(id);if(!repo)throw new Error('Repository unavailable');const commands=discovery.sources(repo);const values={package:install.plan(repo,process.platform,activityClient.cache.get(repo.full_name.toLowerCase())?.value?.packageName).command||repositoryUrl(repo)+'/releases',url:`https://github.com/${repo.full_name}`,clone:commands.clone,inspect:commands.inspect,markdown:`[${repo.full_name}](https://github.com/${repo.full_name})`,releases:repositoryUrl(repo)+'/releases',name:repo.full_name,owner:repo.full_name.split('/')[0],shallow:'git clone --depth 1 '+repositoryUrl(repo)+'.git',ssh:'git clone git@github.com:'+repo.full_name+'.git',cli:'gh repo clone '+repo.full_name,json:JSON.stringify(repo,null,2),stars:String(repo.stargazers_count)};if(!Object.hasOwn(values,kind))throw new Error('Unsupported copy');await clipboard.writeText(values[kind]);return true;});
  handle('repo:react',(id,action,epoch)=>{
+  if(action==='save')requirePlus();
   if(epoch!=null&&epoch!==store.state.feed?.epoch)return snapshot();
   if(!Number.isSafeInteger(id)||!['skip','save','like','hide','snooze','block'].includes(action))throw new Error('Invalid reaction');const repo=findRepo(id);if(!repo)throw new Error('Repository unavailable');
   store.update(s=>{
@@ -313,12 +315,13 @@ function attachIpc(){
   });
   emit();return snapshot();
  });
- handle('feed:export',()=>exportData('rss'));handle('data:export',exportData);handle('data:import',importData);
+ handle('feed:export',()=>exportData('rss'));handle('data:export',kind=>{if(['collection','workspace','workspacecsv'].includes(kind))requirePlus();return exportData(kind);});handle('data:import',kind=>{if(['collection','workspace'].includes(kind))requirePlus();return importData(kind);});
  handle('profile:import',()=>importData('profile'));
  handle('profile:set',input=>{const weights=validWeights(input),initial=!Object.keys(store.state.profile.weights).length;store.update(s=>{s.profile={weights,source:'manual',importedAt:new Date().toISOString()};if(initial){s.daily=null;discovery.present(s);}});emit();return snapshot();});
  handle('notifications:test',async()=>notifier?notifier.send('RepoPulse · Test notification','Notifications are working. Click to open RepoPulse.'):'unavailable');
  handle('settings:set',input=>{
   const previous=store.state.settings,next=discovery.settings({...previous,...input});
+  if(['minStars','languages','topics'].some(k=>JSON.stringify(previous[k])!==JSON.stringify(next[k])))requirePlus();
   if(next.launchAtLogin!==previous.launchAtLogin)configureLogin(app,next.launchAtLogin);
   store.update(s=>{s.settings=next;discovery.present(s);});if(!next.screenContext){advisor.stopForeground();context={topic:null,status:'off'};}else if(!previous.screenContext)void collectContext();keepOnTop();window.setOpacity(next.opacity/100);resize(mode,next.anchor!==previous.anchor,lastWindowRequest);emit();return snapshot();
  });

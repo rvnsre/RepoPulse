@@ -114,7 +114,9 @@ async function windowMode(){
   }
  }finally{if(serial===transition){rootAnimation?.cancel();morphing=false;ultimateStatus();ultimateMagnify(!!islandController?.pointer);requestFit();}}
 }
-async function openDrawer(tab){miniOpen=false;insightOpen=false;if(tab==='library'&&section!=='library')uFilters.pinnedFirst=state.settings.pinnedFirst;section=tab;drawer=true;expanded=true;if(tab==='tune')draft={...state.profile.weights};search='';drawerStamp='';await windowMode();renderDrawer();}
+const PRO_TABS=new Set(['library','collections','saved','commands','insights','compare','details']);
+function proAllowed(){return state?.fixture||state?.license?.active===true;}
+async function openDrawer(tab){if(PRO_TABS.has(tab)&&!proAllowed())tab='plus';miniOpen=false;insightOpen=false;if(tab==='library'&&section!=='library')uFilters.pinnedFirst=state.settings.pinnedFirst;section=tab;drawer=true;expanded=true;if(tab==='tune')draft={...state.profile.weights};search='';drawerStamp='';await windowMode();renderDrawer();}
 async function closeDrawer(){drawer=false;await windowMode();$('toggle').focus({preventScroll:true});}
 function compact(number){return state?.settings.exactStars?Intl.NumberFormat('en').format(number):Intl.NumberFormat('en',{notation:'compact',maximumFractionDigits:1}).format(number);}
 function commands(repo){const name=repo.full_name.split('/')[1];return{clone:'git clone https://github.com/'+repo.full_name+'.git',inspect:'git -C "'+name+'" status\ngit -C "'+name+'" log -1 --oneline'};}
@@ -225,7 +227,7 @@ async function openRepo(repo,kind='repository'){
   render();
  }finally{pending.delete(repo.id);islandController?.hold('opening',pending.size>0);document.querySelectorAll('[data-repo-id="'+repo.id+'"]').forEach(n=>n.removeAttribute('aria-busy'));}
 }
-async function react(repo,action){const key='reaction:'+repo.id;if(pending.has(key))return;pending.add(key);try{const before=state.revision;adopt(await api.react(repo.id,action,state.feed?.epoch));render();if(state.revision===before)return;if(action==='skip'){if(repos().some(item=>item.id===repo.id))toast('No replacement is available for this pick.');else undoToast('Skipped '+repo.full_name+'.');return;}toast(({save:'Collection updated.',like:'Preference recorded.',hide:'Repository hidden.',snooze:'Snoozed for 7 days.',block:'Owner excluded.'})[action]);}finally{pending.delete(key);}}
+async function react(repo,action){if(action==='save'&&!proAllowed())return openDrawer('plus');const key='reaction:'+repo.id;if(pending.has(key))return;pending.add(key);try{const before=state.revision;adopt(await api.react(repo.id,action,state.feed?.epoch));render();if(state.revision===before)return;if(action==='skip'){if(repos().some(item=>item.id===repo.id))toast('No replacement is available for this pick.');else undoToast('Skipped '+repo.full_name+'.');return;}toast(({save:'Collection updated.',like:'Preference recorded.',hide:'Repository hidden.',snooze:'Snoozed for 7 days.',block:'Owner excluded.'})[action]);}finally{pending.delete(key);}}
 async function copy(repo,kind){await api.copy(repo.id,kind);toast(kind==='markdown'?'Markdown link copied.':kind==='url'?'Repository link copied.':'Command copied for '+repo.full_name+'.');}
 function codeBlock(repo,kind,label,cls=''){const block=el('div',{class:'code-block '+cls}),top=el('div',{class:'code-top'});top.append(el('span',{},label),btn('Copy',()=>copy(repo,kind),'', 'Copy '+kind+' command for '+repo.full_name));block.append(top,el('pre',{},commands(repo)[kind]));return block;}
 const activityStates=new Map(),activityPending=new Set(),commandTabs=new Map();
@@ -414,9 +416,9 @@ function exclusionsView(root){
 }
 function plusView(root){
  const membership=state.license||{status:'free',active:false};
- const checkout=btn('Subscribe on Gumroad ↗',()=>api.plusCheckout(),'primary');
- heading(root,'RSS+',api.plusCheckout?[checkout]:[]);
- if(!api.plusActivate){root.append(el('p',{class:'intro'},'Activate RSS+ from the desktop app.'));return;}
+ const checkout=btn('Upgrade to Pro ↗',()=>api.plusCheckout(),'primary');
+ heading(root,membership.active?'RepoPulse Pro':'RepoPulse Free',api.plusCheckout?[checkout]:[]);
+ if(!api.plusActivate){root.append(el('p',{class:'intro'},'Activate Pro from the desktop app.'));return;}
  if(!membership.active){
   root.append(el('p',{class:'plus-price'},'$5 per month'),
    el('p',{class:'intro'},'Track repositories in your watchlist and export release feeds or a Markdown digest.'));
@@ -429,8 +431,8 @@ function plusView(root){
    void run(async()=>{
     try{
      const reply=await api.plusActivate(key.value);
-     if(reply.status==='active'){key.value='';adopt(await api.state());render();toast('RSS+ activated.');return;}
-     result.textContent=({inactive:'This membership has ended or the purchase was reversed.','invalid-format':'Paste the license key from your Gumroad receipt.','not-found':'Gumroad did not recognize this key. Check the key in your purchase receipt.','wrong-product':'This license belongs to another Gumroad product.','wrong-plan':'This purchase is not the monthly RSS+ membership.',unavailable:'Gumroad could not verify this key right now. Try again shortly.'})[reply.status]||'Activation did not complete.';
+     if(reply.status==='active'){key.value='';adopt(await api.state());render();toast('Pro activated.');return;}
+     result.textContent=({inactive:'This membership has ended or the purchase was reversed.','invalid-format':'Paste the license key from your Gumroad receipt.','not-found':'Gumroad did not recognize this key. Check the key in your purchase receipt.','wrong-product':'This license belongs to another Gumroad product.','wrong-plan':'This purchase is not the monthly RSS+ membership.','limit-reached':'This key has reached its two-activation limit. Contact the seller.','busy':'Verification already running.',unavailable:'Gumroad could not verify this key right now. Try again shortly.'})[reply.status]||'Activation did not complete.';
     }finally{submit.disabled=false;}
    });
   });
@@ -451,9 +453,10 @@ function plusView(root){
   entry.append(info,btn('Remove',async()=>{adopt(await api.plusToggle(item.id));render();},'secondary','Remove '+item.full_name+' from watchlist'));list.append(entry);
  }
  if(!watch.length)list.append(el('p',{class:'intro'},'Select a repository in the feed, then add it here.'));
- root.append(list,btn('Remove key from this device',async()=>{adopt(await api.plusClear());render();},'secondary'));
+ root.append(list,el('p',{class:'field-hint'},'Removing the key from this device does not reduce the Gumroad activation count.'),btn('Remove key from this device',async()=>{adopt(await api.plusClear());render();},'secondary'));
 }
 function renderDrawer(force=true){
+ if(PRO_TABS.has(section)&&!proAllowed()){section='plus';drawerStamp='';}
  if(!state||!drawer)return;
  document.querySelectorAll('[data-tab]').forEach(b=>{b.classList.toggle('active',b.dataset.tab===section);b.setAttribute('aria-current',b.dataset.tab===section?'page':'false');});
  const stamp=JSON.stringify([section,section==='history'?[state.settings.uniqueHistory,state.settings.exactStars]:section==='saved'?state.settings.exactStars:null,section==='details'?[selected(),releaseStates.get(selected()?.id),state.settings.showCommands]:null,section==='saved'?state.saved:null,section==='history'?state.history:null,section==='tune'?state.profile:null,section==='settings'?[state.settings,state.githubTokenConfigured,state.githubTokenNotice,state.saved.length,state.history.length,state.catalogSize]:null,section==='exclusions'?state.exclusions:null,section==='plus'?[state.license,state.plusRepos,selectedId]:null,['library','collections','compare','insights'].includes(section)?[state.workspace,state.saved,state.history,state.analytics]:null,section==='details'?state.workspace?.records?.[selected()?.id]:null]);
@@ -558,4 +561,4 @@ listen(window,'keydown',e=>{
 })().catch(e=>toast(e.message));
 
 
-function renderSync(){if(!state)return;const sync=FeedUI.sync(state);const remaining=Math.max(0,Math.ceil(((state.rateLimitUntil||0)-Date.now())/60000));$('status').textContent=remaining?'GitHub rate limit · retry in '+remaining+'m':sync.label;$('status').title=state.lastError||'Latest successful GitHub catalog sync. Release check times appear on each repository card.';$('connectionDot').dataset.status=sync.tone;document.body.dataset.platform=state.platform;document.body.classList.toggle('opaque-surface',state.windowPolicy?.transparent===false);document.body.classList.toggle('docked',true);document.documentElement.style.setProperty('--surface-padding',(state.windowPolicy?.padding??8)+'px');$('commandButton').textContent=FeedUI.shortcut(state.platform);$('commandButton').title='Command palette ('+FeedUI.shortcut(state.platform)+')';$('commandButton').setAttribute('aria-label',$('commandButton').title);for(const repo of repos()){for(const node of document.querySelectorAll('[data-repo-id="'+repo.id+'"] .feed-activity'))fillActivity(repo,node);for(const node of document.querySelectorAll('[data-repo-id="'+repo.id+'"] .star-velocity'))node.textContent=starTrend(repo);}}
+function renderSync(){if(!state)return;if($('planStatus'))$('planStatus').textContent=state.license?.active?'Pro':'Free';const sync=FeedUI.sync(state);const remaining=Math.max(0,Math.ceil(((state.rateLimitUntil||0)-Date.now())/60000));$('status').textContent=remaining?'GitHub rate limit · retry in '+remaining+'m':sync.label;$('status').title=state.lastError||'Latest successful GitHub catalog sync. Release check times appear on each repository card.';$('connectionDot').dataset.status=sync.tone;document.body.dataset.platform=state.platform;document.body.classList.toggle('opaque-surface',state.windowPolicy?.transparent===false);document.body.classList.toggle('docked',true);document.documentElement.style.setProperty('--surface-padding',(state.windowPolicy?.padding??8)+'px');$('commandButton').textContent=FeedUI.shortcut(state.platform);$('commandButton').title='Command palette ('+FeedUI.shortcut(state.platform)+')';$('commandButton').setAttribute('aria-label',$('commandButton').title);for(const repo of repos()){for(const node of document.querySelectorAll('[data-repo-id="'+repo.id+'"] .feed-activity'))fillActivity(repo,node);for(const node of document.querySelectorAll('[data-repo-id="'+repo.id+'"] .star-velocity'))node.textContent=starTrend(repo);}}

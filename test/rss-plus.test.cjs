@@ -7,7 +7,7 @@ const {toggle,exportWatchlist}=require('../src/watchlist.cjs');
 const {bounds}=require('../src/layout.cjs');
 const key='ABCDEF12-ABCDEF12-ABCDEF12-ABCDEF12',now=Date.parse('2026-11-21T08:00:00Z');
 function purchase(overrides={}){
- return {success:true,purchase:{product_id:PRODUCT_ID,variants:'Version: RSS+',recurrence:'monthly',subscription_id:'sub',...overrides}};
+ return {success:true,uses:1,purchase:{product_id:PRODUCT_ID,variants:'Version: RSS+',recurrence:'monthly',subscription_id:'sub',...overrides}};
 }
 const response=data=>({ok:true,json:async()=>data});
 test('Only the monthly RSS+ tier of the intended product can activate',()=>{
@@ -47,7 +47,7 @@ test('A timeout preserves a recent activation; known expiry and revocation remov
   assert.equal(fs.existsSync(file),false);
   state=null;
   assert.equal((await license.refresh(true)).status,'offline');
-  timestamp+=14*24*60*60*1000;
+  timestamp+=7*24*60*60*1000;
   assert.equal(license.snapshot().active,false);
   state=purchase();
   assert.equal((await license.refresh(true)).active,true);
@@ -96,11 +96,15 @@ test('Verified licenses survive restart offline and recheck after six hours',asy
   const license=createLicense(options);license.load();
   assert.equal(license.snapshot().active,true);
   await license.refresh();
-  assert.equal(requests,1);
+  assert.equal(requests,2);
   time+=6*60*60*1000;online=false;
   assert.equal((await license.refresh()).status,'offline');
-  assert.equal(requests,2);
-  time=now+14*24*60*60*1000;
+  assert.equal(requests,3);
+  time=now+7*24*60*60*1000;
   assert.equal(license.snapshot().active,false);
  }finally{fs.rmSync(folder,{recursive:true,force:true});}
 });
+
+test('Activation probes then increments once; rechecks never increment',async()=>{const calls=[];const l=createLicense({safeStorage:{isEncryptionAvailable:()=>false},file:path.join(os.tmpdir(),'rp-test-'+process.pid),fetcher:async(u,o)=>{calls.push(o.body.get('increment_uses_count'));return response({...purchase(),uses: calls.at(-1)==='true'?2:1});}});assert.equal((await l.activate(key)).status,'active');await l.refresh(true);await l.activate(key);assert.deepEqual(calls,['false','true','false','false']);});
+test('Activation limit and bad keys do not increment',async()=>{for(const [body,status] of [[{...purchase(),uses:2},'limit-reached'],[{success:false},'not-found'],[purchase({refunded:true}),'inactive']]){const calls=[];const l=createLicense({safeStorage:{isEncryptionAvailable:()=>false},file:path.join(os.tmpdir(),'rp-test-limit-'+process.pid),fetcher:async(u,o)=>{calls.push(o.body.get('increment_uses_count'));return response(body);}});assert.equal((await l.activate(key)).status,status);assert.deepEqual(calls,['false']);assert.equal(l.snapshot().active,false);}});
+test('Corrupted encrypted file fails closed',()=>{const dir=fs.mkdtempSync(path.join(os.tmpdir(),'rp-corrupt-'));try{const file=path.join(dir,'key');fs.writeFileSync(file,'corrupt');const l=createLicense({safeStorage:{isEncryptionAvailable:()=>true,decryptString:()=>{throw Error('corrupt');}},file});l.load();assert.equal(l.snapshot().active,false);}finally{fs.rmSync(dir,{recursive:true,force:true});}});
