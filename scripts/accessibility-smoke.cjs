@@ -19,7 +19,7 @@ async function main(){
  assert.equal(await evaluate('state.settings.dynamicRefresh'),false);
  assert.equal(await evaluate("document.getElementById('liveToggle').compareDocumentPosition(document.getElementById('feed')) & Node.DOCUMENT_POSITION_FOLLOWING"),4);
  assert.equal(await evaluate("document.getElementById('liveToggle').getAttribute('aria-label')"),'Start automatic repository rotation');
- assert.ok(await evaluate("document.getElementById('liveToggle').getBoundingClientRect().height>0"),'Start/Pause must be visible');
+ assert.ok(await evaluate("document.getElementById('liveToggle').getBoundingClientRect().height===0"),'Start/Pause must be absent from the reference surface');
  assert.equal(await evaluate("document.getElementById('nextStatus').getAttribute('role')"),null);
  assert.ok(await evaluate("document.getElementById('next').getBoundingClientRect().height>=44"));
  // A timer request that resolves after focus enters must leave that DOM card intact.

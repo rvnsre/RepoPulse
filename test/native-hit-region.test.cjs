@@ -4,10 +4,10 @@ const {nativeInputShape}=require('../src/window-policy.cjs');
 const {PointerTracker}=require('../src/pointer.cjs');
 const has=(shape,x,y)=>shape.some(r=>x>=r.x&&x<r.x+r.width&&y>=r.y&&y<r.y+r.height);
 test('Collapsed Windows region admits only visible pill pixels',()=>{
- const region=nativeInputShape(117,15,'collapsed',8);
- assert.equal(has(region,58,4),true);
- for(const [x,y] of [[58,-1],[58,15],[58,16],[-1,4],[117,4]])assert.equal(has(region,x,y),false);
- const tracker=new PointerTracker(),bounds={x:710,y:0,width:117,height:15};
+ const region=nativeInputShape(95,12,'collapsed',8);
+ assert.equal(has(region,47,4),true);
+ for(const [x,y] of [[47,-1],[47,12],[47,13],[-1,4],[95,4]])assert.equal(has(region,x,y),false);
+ const tracker=new PointerTracker(),bounds={x:721,y:0,width:95,height:12};
  assert.equal(tracker.update({x:768,y:4},bounds,region).inside,true);
  assert.equal(tracker.update({x:768,y:17},bounds,region).inside,false);
 });
