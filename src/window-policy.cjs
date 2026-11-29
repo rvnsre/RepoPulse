@@ -28,6 +28,12 @@ function dockShape(width,height,mode='panel'){
  }
  return rows;
 }
+// The native window region must exclude all invisible CSS margins.
+function nativeInputShape(width,height,mode,padding=0){
+ if(mode==='collapsed')return dockShape(width,height,mode);
+ const p=Math.max(0,Math.min(Math.floor(padding),Math.floor((width-1)/2),height-1));
+ return dockShape(width-2*p,height-p,mode).map(r=>({...r,x:r.x+p}));
+}
 function bindInitialVisibility(window){
  let shown=false;const show=()=>{if(shown||window.isDestroyed())return;shown=true;window.showInactive();};
  // A hidden renderer may defer its first animation frame; do not wait only for paint.
@@ -42,4 +48,4 @@ function syncTopmost(window,pinned,platform=process.platform,reassert=false){
   window.setAlwaysOnTop(enabled,level);
  }
 }
-module.exports={policy,activeDisplay,topAnchor,dockShape,registerShortcuts,bindInitialVisibility,syncTopmost};
+module.exports={policy,activeDisplay,topAnchor,dockShape,nativeInputShape,registerShortcuts,bindInitialVisibility,syncTopmost};
