@@ -4,19 +4,19 @@ function policy(platform=process.platform,env=process.env,smoke=false){
  const wayland=platform==='linux'&&(env.XDG_SESSION_TYPE==='wayland'||!!env.WAYLAND_DISPLAY);
  const nativeWayland=wayland&&!env.DISPLAY;
  const transparent=!smoke&&(platform!=='linux'||env.REPOPULSE_TRANSPARENT==='1'&&!nativeWayland);
- return {reveal:require('./layout.cjs').REVEAL,platform,nativeWayland,pointer:!nativeWayland,padding:transparent?8:0,transparent,positioning:nativeWayland?'compositor':'screen',options:{show:false,frame:false,resizable:false,transparent,backgroundColor:transparent?'#00000000':'#edf0f4',hasShadow:platform!=='linux',roundedCorners:platform!=='linux',skipTaskbar:true,...(platform==='darwin'?{vibrancy:'sidebar',visualEffectState:'active',hiddenInMissionControl:true}:{}),...(nativeWayland?{resizable:true}:{} )}};
+ return {reveal:require('./layout.cjs').REVEAL,platform,nativeWayland,pointer:!nativeWayland,padding:0,transparent,positioning:nativeWayland?'compositor':'screen',options:{show:false,frame:false,resizable:false,transparent,backgroundColor:transparent?'#00000000':'#edf0f4',hasShadow:platform!=='linux',roundedCorners:platform!=='linux',skipTaskbar:true,...(platform==='darwin'?{vibrancy:'sidebar',visualEffectState:'active',hiddenInMissionControl:true}:{}),...(nativeWayland?{resizable:true}:{} )}};
 }
 function activeDisplay(screen){try{return screen.getDisplayNearestPoint(screen.getCursorScreenPoint());}catch{return screen.getPrimaryDisplay();}}
 function topAnchor(display){return{cx:display.workArea.x+display.workArea.width/2,y:display.workArea.y};}
 function dockShape(width,height,mode='panel'){
  const w=Math.max(1,Math.round(width)),h=Math.max(1,Math.round(height));
- const hidden=mode==='collapsed'||mode===true&&w<=160&&h<=20;
+ const hidden=mode==='collapsed'||mode===true&&w<=117&&h<=15;
  const pill=mode==='mini'||mode===true;
  const shapeWidth=w;
  const top=0;
  const shapeHeight=h;
  const left=Math.floor((w-shapeWidth)/2);
- const radius=Math.min(pill||hidden?Math.floor(shapeHeight/2):28,Math.floor(shapeWidth/2),Math.floor(shapeHeight/2));
+ const radius=Math.min(hidden?10:pill?30:30,Math.floor(shapeWidth/2),Math.floor(shapeHeight/2));
  if(!radius)return [{x:left,y:top,width:shapeWidth,height:shapeHeight}];
  const rows=[],upper=pill&&!hidden?radius:0;
  for(let y=0;y<shapeHeight;y++){

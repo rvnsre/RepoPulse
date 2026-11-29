@@ -64,8 +64,9 @@ function applyMode(){
  $('edgeReveal').setAttribute('aria-expanded',String(expanded));$('menu').setAttribute('aria-expanded',String(drawer));
 }
 function desiredHeight(){
- if(!expanded)return state.windowPolicy?.reveal?.height??16;
+ if(!expanded)return state.windowPolicy?.reveal?.height??15;
  if(drawer||insightOpen||miniOpen)return undefined;
+ if(state.settings.textScale===100)return 295;
  const feed=$('feed'),style=getComputedStyle(feed),columns=Number(style.getPropertyValue('--feed-columns'))||1,rows=[];
  [...feed.querySelectorAll('.repo-slot')].forEach((slot,index)=>{
   const row=Math.floor(index/columns);
@@ -260,7 +261,7 @@ async function requestActivity(repo){if(!api.activity||activityPending.size>0||(
 function row(repo,index){
  const article=el('article',{class:'repo-row','data-repo-id':String(repo.id),'aria-label':repo.full_name,tabindex:'-1'}),identity=el('div',{class:'repo-identity'}),title=el('div',{class:'identity-title'}),avatar=el('img',{class:'owner-avatar',src:state.fixture?'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="32" height="32"%3E%3Ccircle cx="16" cy="16" r="16" fill="%23687285"/%3E%3C/svg%3E':repo.avatar_url||'https://github.com/'+encodeURIComponent(repo.full_name.split('/')[0])+'.png?size=64',alt:'','aria-hidden':'true',loading:'eager',decoding:'async',referrerpolicy:'no-referrer'}),initial=el('span',{class:'avatar-fallback','aria-hidden':'true'},repo.full_name[0].toUpperCase());avatar.addEventListener('error',()=>{avatar.hidden=true;});
  const name=el('button',{class:'repo-name',type:'button', 'aria-label':'Open '+repo.full_name+' on GitHub'},repo.full_name.split('/')[1]);name.title=repo.full_name;name.addEventListener('click',()=>run(()=>openRepo(repo)));avatar.hidden=!!state.fixture||!state.settings.showOwners;initial.hidden=!state.settings.showOwners;title.append(initial,avatar,name);identity.append(title);
- const meta=el('div',{class:'repo-meta'});meta.append(el('span',{title:Intl.NumberFormat('en').format(repo.stargazers_count)+' stars'},compact(repo.stargazers_count)+' stars'),el('span',{},repo.language||'Open source'));identity.append(meta);
+ const meta=el('div',{class:'repo-meta'});meta.append(el('span',{title:Intl.NumberFormat('en').format(repo.stargazers_count)+' stars'},compact(repo.stargazers_count)+' Stars'),el('span',{},repo.language||'Open source'));identity.append(meta);
  const activity=el('p',{class:'feed-activity'});fillActivity(repo,activity);identity.append(activity);
  const rate=el('p',{class:'star-velocity'},starTrend(repo));rate.title='Measured from local GitHub star-count observations; no estimate is fabricated.';identity.append(rate);
  const feedLink=btn('Release RSS ↗',()=>openRepo(repo,'feed'),'rss-link','Open official GitHub release Atom feed for '+repo.full_name);identity.append(feedLink);
@@ -377,11 +378,11 @@ setting(grid,'density','Density','','select',[['comfortable','Comfortable'],['co
  setting(display,'motion','Animation preference','System mode respects reduced motion.','select',[['system','Follow system'],['full','Animate'],['none','No animation']]);
  setting(display,'motionDuration','Animation speed','','select',[[80,'Instant'],[140,'Quick'],[220,'Balanced'],[320,'Relaxed']]);
  setting(display,'visibleRows','Panel height','','select',[[1,'Compact'],[2,'Balanced'],[3,'Roomy']]);
- setting(display,'panelWidth','Preferred panel width','Clamped to your monitor.','select',[[760,'760 px'],[886,'886 px'],[920,'920 px'],[1080,'1080 px'],[1280,'1280 px'],[1440,'1440 px']]);
+ setting(display,'panelWidth','Preferred panel width','Clamped to your monitor.','select',[[760,'760 px'],[886,'886 px'],[920,'920 px'],[967,'967 px'],[1080,'1080 px'],[1280,'1280 px'],[1440,'1440 px']]);
  setting(display,'toastSeconds','Message duration','','select',[[3,'3 seconds'],[5,'5 seconds'],[8,'8 seconds']]);
  for(const [key,title,description]of [['showCommands','Show source commands','Hide code blocks for a calmer feed.'],['showDescriptions','Show descriptions','Keep or hide project summaries.'],['showReasons','Show relevance explanations','Explain why a project is recommended.'],['shortcuts','Keyboard shortcuts','Disable letter shortcuts if preferred.'],['exactStars','Exact star counts','Display full cached counts instead of compact notation.'],['uniqueHistory','Unique history view','Show only the newest visit per project.']])setting(display,key,title,description);
  root.append(el('h3',{class:'subheading'},'Appearance'),display,el('h3',{class:'subheading'},'Discovery and startup'),grid);
- const resets=el('div',{class:'stack'});resets.append(btn('Reset appearance',()=>changeSettings({textScale:100,motion:'system',motionDuration:80,visibleRows:2,panelWidth:886,showCommands:true,showDescriptions:true,showOwners:true,showReasons:false,wrapNames:true,codeWrap:true,theme:'reference',density:'compact',opacity:100,reducedMotion:false}),'secondary'),btn('Reset feed filters',()=>changeSettings({minStars:catalogMinimum(),languages:[]}),'secondary'));root.append(resets);
+ const resets=el('div',{class:'stack'});resets.append(btn('Reset appearance',()=>changeSettings({textScale:100,motion:'system',motionDuration:80,visibleRows:2,panelWidth:967,showCommands:true,showDescriptions:true,showOwners:true,showReasons:false,wrapNames:true,codeWrap:true,theme:'reference',density:'compact',opacity:100,reducedMotion:false}),'secondary'),btn('Reset feed filters',()=>changeSettings({minStars:catalogMinimum(),languages:[]}),'secondary'));root.append(resets);
  ultimateSettings(root);
  if(api.testNotification){
   const messages={shown:'Test notification sent.',requested:'Notification requested. Check your system notification center.',failed:'System notification failed. Check OS permissions for RepoPulse.',unavailable:'System notifications are unavailable.'};
