@@ -912,3 +912,6 @@ body[data-scale="115"] #discoveryPanel .repo-name,body[data-scale="130"] #discov
 body[data-scale="115"] #discoveryPanel .repo-description,body[data-scale="130"] #discoveryPanel .repo-description,body[data-scale="150"] #discoveryPanel .repo-description {font-size:calc(10px * var(--s));line-height:calc(11px * var(--s));min-height:calc(22px * var(--s));max-height:calc(22px * var(--s));}
 body[data-scale="115"] #discoveryPanel #feed,body[data-scale="130"] #discoveryPanel #feed,body[data-scale="150"] #discoveryPanel #feed {grid-auto-rows:calc(83px * var(--s));}
 body[data-scale="115"] #systemInfo,body[data-scale="130"] #systemInfo,body[data-scale="150"] #systemInfo {top:auto;bottom:5px;}
+
+/* Keep a semantic page heading available to assistive technology without altering the approved Figma surface. */
+.reference-page-heading {position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;clip-path:inset(50%)!important;white-space:nowrap!important;border:0!important;}
