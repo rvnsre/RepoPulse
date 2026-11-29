@@ -1,6 +1,6 @@
 {
   "name": "repopulse",
-  "version": "18.0.0",
+  "version": "19.0.0",
   "description": "Your daily open-source signal. A private, personalized GitHub discovery island.",
   "main": "app/main.cjs",
   "license": "UNLICENSED",

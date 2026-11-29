@@ -66,7 +66,7 @@ function applyMode(){
 function desiredHeight(){
  if(!expanded)return state.windowPolicy?.reveal?.height??12;
  if(drawer||insightOpen||miniOpen)return undefined;
- if(state.settings.textScale===100)return 240;
+ if(state.settings.textScale===100)return 360;
  const feed=$('feed'),style=getComputedStyle(feed),columns=Number(style.getPropertyValue('--feed-columns'))||1,rows=[];
  [...feed.querySelectorAll('.repo-slot')].forEach((slot,index)=>{
   const row=Math.floor(index/columns);
