@@ -7,7 +7,7 @@ function bounds(area,prefs={},mode='panel',center){
  const usableWidth=Math.max(1,area.width-margin*2),usableHeight=Math.max(1,area.height-Math.min(24,area.height/8));
  const width=Math.min(mode==='mini'?DESIGN.mini.width:mode==='insight'?480:mode==='collapsed'?REVEAL.width:(mode==='workspace'?967:DESIGN.panel.width),usableWidth);
  const count=Math.max(1,Math.min(3,prefs.visibleRows||2)),row=102*scale;
- const panel=DESIGN.panel.height;
+ const panel=Math.ceil(DESIGN.panel.height*scale);
  const height=Math.min(usableHeight,mode==='mini'?DESIGN.mini.height:mode==='insight'?250:mode==='collapsed'?REVEAL.height:mode==='workspace'?620:panel);
  let cx=Number.isFinite(center?.cx)?center.cx:area.x+area.width/2,y=Number.isFinite(center?.y)?center.y:area.y;
  if(!center){if(prefs.anchor==='left')cx=area.x+width/2+margin;if(prefs.anchor==='right')cx=area.x+area.width-width/2-margin;}

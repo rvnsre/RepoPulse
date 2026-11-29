@@ -54,7 +54,7 @@ async function smoke({app,window,store,resize,TOPICS,snapshot}){
  const first=store.state.daily.repos[0],second=store.state.daily.repos[1];
  const releaseUrl=require('../src/navigation.cjs').destination(first,'latest-release',store.state.releaseMetadata?.[first.id]);
  await evaluate("document.getElementById('miniLink').click()");
- await until(()=>snapshot().lastExternal?.kind==='latest-release');
+ await until(()=>snapshot().lastExternal?.kind==='preview-repository');
  assert.equal(snapshot().lastExternal.url,'https://github.com/'+first.full_name);
  assert.equal(store.state.history.length,0,'The compact release shortcut does not replace an item');
  assert.equal(await evaluate("document.getElementById('miniIsland').hidden"),false);

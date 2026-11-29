@@ -29,7 +29,7 @@ async function main(){
  await evaluate('pendingCycle');await wait(600);
  assert.equal(await evaluate("document.activeElement.closest('.repo-row')===focusedCard"),true);
  // Focusing an actual descendant latches pause and persists it.
- await evaluate("document.getElementById('liveToggle').focus();document.querySelector('.repo-name').focus()");
+ await evaluate("document.getElementById('next').focus();document.querySelector('.repo-name').focus()");
  await until('state.settings.dynamicRefresh===false&&!dynamicScheduler.enabled');
  await evaluate("document.getElementById('next').focus();dynamicSync()");
  assert.equal(await evaluate('dynamicScheduler.enabled'),false);

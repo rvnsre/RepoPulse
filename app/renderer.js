@@ -477,7 +477,7 @@ listen($('miniExpand'),'click',()=>run(async()=>{
 listen($('miniIsland'),'click',event=>{if(event.target===$('miniIsland'))$('miniExpand').click();});
 listen($('miniLink'),'click',()=>run(async()=>{
  const repo=compactRepo();
- if(repo)await api.open(repo.id,'repository');
+ if(repo)await api.open(repo.id,'preview-repository');
 }));
 listen($('toggle'),'click',()=>run(()=>drawer?closeDrawer():openDrawer('commands')));
 listen($('collapse'),'click',()=>run(async()=>{insightOpen=false;expanded=false;drawer=false;await windowMode();}));

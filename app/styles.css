@@ -906,3 +906,9 @@ body:not(.workspace-open) .feed-pagination {top:0;right:11px;}
 body:not(.workspace-open) #next {height:44px;min-height:44px;width:78px;background:transparent!important;box-shadow:none;display:flex;align-items:flex-start;padding:10px 0 0;}
 #next .next-face {display:flex;align-items:center;justify-content:center;gap:4px;width:78px;height:25px;border-radius:999px;background:#333;}
 #next:hover .next-face {background:#444;}
+
+/* Explicit text magnification is distinct from OS DPI scaling. */
+body[data-scale="115"] #discoveryPanel .repo-name,body[data-scale="130"] #discoveryPanel .repo-name,body[data-scale="150"] #discoveryPanel .repo-name {font-size:calc(24px * var(--s));}
+body[data-scale="115"] #discoveryPanel .repo-description,body[data-scale="130"] #discoveryPanel .repo-description,body[data-scale="150"] #discoveryPanel .repo-description {font-size:calc(10px * var(--s));line-height:calc(11px * var(--s));min-height:calc(22px * var(--s));max-height:calc(22px * var(--s));}
+body[data-scale="115"] #discoveryPanel #feed,body[data-scale="130"] #discoveryPanel #feed,body[data-scale="150"] #discoveryPanel #feed {grid-auto-rows:calc(83px * var(--s));}
+body[data-scale="115"] #systemInfo,body[data-scale="130"] #systemInfo,body[data-scale="150"] #systemInfo {top:auto;bottom:5px;}

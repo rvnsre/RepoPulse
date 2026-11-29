@@ -163,14 +163,14 @@ function recordOpen(id){
 async function openRepo(id,kind='repository'){
  if(!Number.isSafeInteger(id))throw new Error('Invalid repository');
  const repo=findRepo(id);if(!repo)throw new Error('Repository is no longer available.');
- if(!['repository','learn','releases','readme','issues','pulls','discussions','wiki','actions','contributors','license','commits','tags','forks','stargazers','feed','latest-release'].includes(kind))throw new Error('Unsupported repository action.');
+ if(!['preview-repository','repository','learn','releases','readme','issues','pulls','discussions','wiki','actions','contributors','license','commits','tags','forks','stargazers','feed','latest-release'].includes(kind))throw new Error('Unsupported repository action.');
  const key=id+':'+kind;
  if(opening.has(key)){await opening.get(key);return snapshot();}
  const task=(async()=>{
   const release=kind==='releases'?await releaseClient.get(repo):null;
   if(kind==='releases'&&release.available!==true)throw new Error(release.available===false?'No public release is available for this repository. Use Guide for setup instructions.':release.error||'Release availability could not be checked. Try again.');
   const cached=store.state.releaseMetadata?.[id];
-  const url=destination(repo,kind,kind==='latest-release'&&cached?.fullName===repo.full_name?cached:release);
+  const url=destination(repo,kind==='preview-repository'?'repository':kind,kind==='latest-release'&&cached?.fullName===repo.full_name?cached:release);
   if(!smokeMode)await shell.openExternal(url);else lastExternal={url,kind,id};
   if(['repository','learn','releases'].includes(kind))recordOpen(id);
   emit();return snapshot();
