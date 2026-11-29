@@ -843,13 +843,14 @@ body:not(.workspace-open):not(.mini-open):not(.collapsed):not(.insight-open) .to
 body:not(.workspace-open) .brand svg {width:21px;height:21px;}
 body:not(.workspace-open) .brand b {font-size:20px;}
 body:not(.workspace-open) .brand b span {font-size:11px;}
-body:not(.workspace-open) .feed-heading {position:absolute;top:10px;right:126px;min-height:28px;height:28px;padding:0;gap:8px;}
+body:not(.workspace-open) .feed-heading {position:absolute;top:10px;right:145px;min-height:28px;height:28px;padding:0;gap:8px;}
 body:not(.workspace-open) .feed-heading > div:first-child {display:none;}
-body:not(.workspace-open) .feed-heading .live-controls {display:none;}
-body:not(.workspace-open) .browse-button {opacity:0;}
+body:not(.workspace-open) .feed-heading .live-controls {display:flex;align-items:center;}
+body:not(.workspace-open) #liveToggle {height:28px;min-height:28px;font-size:11px;padding:0 8px;}
+body:not(.workspace-open) .browse-button {opacity:1;min-height:28px;height:28px;font-size:11px;}
 body:not(.workspace-open) .browse-button:focus-visible,body:not(.workspace-open) .browse-button:hover {opacity:1;}
 #discoveryPanel {padding:12px 34px 0;}
-#discoveryPanel #feed {--feed-columns:2;column-gap:42px;row-gap:5px;grid-auto-rows:97px;overflow:auto;}
+#discoveryPanel #feed {--feed-columns:2;column-gap:42px;row-gap:5px;grid-auto-rows: minmax(97px,auto);overflow:auto;}
 #discoveryPanel .identity-title {gap:10px;min-height:46px;align-items:center;}
 #discoveryPanel .owner-avatar,#discoveryPanel .avatar-fallback {width:46px;height:46px;}
 #discoveryPanel .repo-name {font-size:calc(30px * var(--s));margin:0;padding:0;letter-spacing:-.045em;text-decoration:underline;text-decoration-color:currentColor;}

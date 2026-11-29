@@ -58,7 +58,7 @@ async function smoke({app,window,store,resize,TOPICS,snapshot}){
  assert.equal(snapshot().lastExternal.url,releaseUrl);
  assert.equal(store.state.history.length,0,'The compact release shortcut does not replace an item');
  assert.equal(await evaluate("document.getElementById('miniIsland').hidden"),false);
- const miniBefore=await evaluate("miniRepoId");
+ await moveScreen(0,200);const miniBefore=await evaluate("miniRepoId");
  const compactText=await evaluate(`(()=>{const text=document.getElementById('miniSummary');
   text.textContent='f.k.a. Awesome ChatGPT Prompts. Share, discover, and collect prompts from the community. '.repeat(4);
   fitMiniSummary();

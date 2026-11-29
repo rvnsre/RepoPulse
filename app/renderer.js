@@ -196,7 +196,7 @@ function syncMiniTimer(){
  updateMini();
  if(miniTimer!==null)return;
  miniTimer=setInterval(()=>{
-  if(document.hidden||morphing||miniOpen&&($('miniIsland').matches(':hover')||$('miniIsland').contains(document.activeElement)))return;
+  if(document.hidden||morphing||miniOpen&&$('miniIsland').matches(':hover'))return;
   const picks=compactProjects();
   if(picks.length<2)return;
   const index=picks.findIndex(repo=>repo.id===miniRepoId);
