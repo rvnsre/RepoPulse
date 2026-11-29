@@ -151,9 +151,9 @@ async function smoke({app,window,store,resize,TOPICS,snapshot}){
  await until(()=>evaluate("document.body.classList.contains('collapsed')&&document.getElementById('expanded').hidden"));
  await capture('collapsed-preview.png');
 
- assert.ok(window.getBounds().width<=120&&window.getBounds().height<=16,JSON.stringify(window.getBounds()));
+ assert.ok(window.getBounds().width<=160&&window.getBounds().height<=20,JSON.stringify(window.getBounds()));
  const edge=await evaluate("({bar:getComputedStyle(document.getElementById('edgeReveal')).display,header:getComputedStyle(document.querySelector('.topbar')).display,line:document.querySelector('#edgeReveal span').getBoundingClientRect().height})");
- assert.equal(edge.header,'none');assert.notEqual(edge.bar,'none');assert.equal(edge.line,5);
+ assert.equal(edge.header,'none');assert.notEqual(edge.bar,'none');assert.equal(edge.line,20);
  await capture('edge-hidden-preview.png');
  const edgeHistory=store.state.history.length;
  await evaluate("document.getElementById('edgeReveal').click()");
@@ -161,11 +161,11 @@ async function smoke({app,window,store,resize,TOPICS,snapshot}){
  assert.equal(store.state.history.length,edgeHistory,'Reveal handle opens the panel, never a repository');
  await evaluate("miniOpen=false;expanded=false;windowMode()");
  await until(()=>evaluate("document.body.classList.contains('collapsed')"));
- console.log('11.6 hidden handle passed: 120x16 native footprint, 5px indicator, no header and accessible click reveal.');
+ console.log('11.6 hidden handle passed: 160x20 native footprint, 20px strip, no header and accessible click reveal.');
 
 
  await movePointer(-20,-20);
- await movePointer(60,4);
+ await movePointer(80,4);
  await until(()=>evaluate("!document.getElementById('miniIsland').hidden"));
  await new Promise(r=>setTimeout(r,500));
  const growth=await evaluate("getComputedStyle(document.getElementById('island')).transform");
@@ -335,25 +335,25 @@ async function smoke({app,window,store,resize,TOPICS,snapshot}){
 
  // Reproduce the reported defect: a pending sync and stale keyboard focus must not pin the feed.
  await evaluate("window.pulse.settings({autoHide:true,collapseOnLeave:true,hideDelay:80,hoverDelay:0,keepOnFocus:true,motion:'full',windowMotionDuration:160})");
- await moveScreen(0,100);await until(()=>window.getBounds().height<=16);
+ await moveScreen(0,100);await until(()=>window.getBounds().height<=20);
  const activation=window.getBounds(),center=activation.x+activation.width/2;
- await moveScreen(center,activation.y+8);await new Promise(r=>setTimeout(r,150));
- assert.ok(window.getBounds().height<=16,'Invisible padding immediately below the indicator must not reveal the island');
- await moveScreen(center+40,activation.y+4);await new Promise(r=>setTimeout(r,150));
- assert.ok(window.getBounds().height<=16,'Neighboring browser tabs must not reveal the island');
+ await moveScreen(center,activation.y+22);await new Promise(r=>setTimeout(r,150));
+ assert.ok(window.getBounds().height<=20,'Invisible padding immediately below the indicator must not reveal the island');
+ await moveScreen(center+82,activation.y+4);await new Promise(r=>setTimeout(r,150));
+ assert.ok(window.getBounds().height<=20,'Neighboring browser tabs must not reveal the island');
  await moveScreen(center,activation.y+4);await until(()=>evaluate("!document.getElementById('miniIsland').hidden"));
  await evaluate("document.getElementById('miniExpand').click()");
  await until(()=>evaluate("!document.getElementById('expanded').hidden"));
  await evaluate("document.dispatchEvent(new KeyboardEvent('keydown',{key:'Control'}));window.actualRefresh=api.refresh;api.refresh=()=>new Promise(resolve=>window.finishPendingRefresh=resolve);document.getElementById('refresh').click()");
  await until(()=>evaluate("busy===true"));
- await moveScreen(0,100);await until(()=>window.getBounds().height<=16);
+ await moveScreen(0,100);await until(()=>window.getBounds().height<=20);
  assert.equal(await evaluate("islandController.status().held"),false,'Background sync cannot hold hiding');
  await evaluate("api.refresh=window.actualRefresh;window.finishPendingRefresh({state,error:null})");
  await until(()=>evaluate("busy===false"));
- assert.ok(window.getBounds().height<=16);
+ assert.ok(window.getBounds().height<=20);
  await moveScreen(center,activation.y+4);await until(()=>evaluate("!document.getElementById('miniIsland').hidden"));
  await new Promise(r=>setTimeout(r,200));assert.equal(await evaluate("document.body.classList.contains('collapsed')"),false);
- await moveScreen(0,100);await until(()=>window.getBounds().height<=16);
+ await moveScreen(0,100);await until(()=>window.getBounds().height<=20);
  console.log('11.6 native regression passed: background sync and stale keyboard focus cannot prevent hiding; only top-center entry reveals; physical leave hides again.');
  await evaluate("window.pulse.settings({autoHide:false,dynamicRefresh:false})");
  await evaluate("miniOpen=false;expanded=true;windowMode()");

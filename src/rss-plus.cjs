@@ -54,7 +54,7 @@ async function verify(key,fetcher=fetch,now=Date.now,increment=false){
    body:new URLSearchParams({product_id:PRODUCT_ID,license_key:key,increment_uses_count:String(increment)})
   });
   if(response.status===404)return {status:'not-found'};
-  if(!response.ok)return {status:'unavailable'};
+  if(!response.ok){if(response.status===400||response.status===422){const body=await response.json().catch(()=>null);if(body?.success===false)return {status:'not-found'};}return {status:'unavailable'};}
   const body=await response.json(),result=assess(body,now());
   if(result.status==='active'&&(!Number.isSafeInteger(body.uses)||body.uses<0))return {status:'unavailable'};
   return {...result,uses:body.uses};

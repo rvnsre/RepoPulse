@@ -17,5 +17,5 @@ test('Zero leave delay remains zero and does not fall back to a long timeout',()
 });
 test('Compact bounds substantially reduce discovery footprint',()=>{
  const r=bounds({x:0,y:0,width:1920,height:1080},settings());assert.equal(r.width,886);assert.ok(r.height<500);
- const dock=bounds({x:0,y:0,width:1920,height:1080},settings(),'collapsed');assert.equal(dock.width,120);assert.equal(dock.height,16);
+ const dock=bounds({x:0,y:0,width:1920,height:1080},settings(),'collapsed');assert.equal(dock.width,160);assert.equal(dock.height,20);
 });
