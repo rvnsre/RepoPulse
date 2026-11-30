@@ -1,6 +1,6 @@
 {
   "name": "repopulse",
-  "version": "20.0.0",
+  "version": "21.0.0",
   "description": "Your daily open-source signal. A private, personalized GitHub discovery island.",
   "main": "app/main.cjs",
   "license": "UNLICENSED",
@@ -17,7 +17,8 @@
     "dist:dir": "electron-builder --dir --publish never",
     "smoke": "electron . --smoke-test",
     "preview": "node scripts/preview.cjs",
-    "preflight": "node scripts/preflight.cjs"
+    "preflight": "node scripts/preflight.cjs",
+    "design:generate": "node scripts/design-tokens.cjs"
   },
   "devDependencies": {
     "axe-core": "4.14.1",

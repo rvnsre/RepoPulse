@@ -64,7 +64,7 @@ jobs:
           path: src/catalog-seed.json
           if-no-files-found: error
   package:
-    needs: [verify, accessibility, catalog]
+    needs: [verify, accessibility, catalog, extension]
     strategy:
       fail-fast: false
       matrix:

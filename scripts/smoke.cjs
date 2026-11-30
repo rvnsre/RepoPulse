@@ -15,7 +15,7 @@ async function smoke({app,window,store,resize,TOPICS,snapshot}){
  console.log('Native withheld-frame regression passed: cards and status render without compositor callbacks.');
  window.show();window.focus();window.webContents.focus();
  await new Promise(r=>setTimeout(r,500));let dimensions=await evaluate(`({rows:document.querySelectorAll('.repo-row').length,width:innerWidth,height:innerHeight,natural:document.getElementById('expanded').scrollHeight,island:document.getElementById('island').offsetHeight,footer:document.querySelector('footer').getBoundingClientRect().bottom})`);
- assert.equal(dimensions.rows,4);assert.ok(dimensions.width===1120);assert.ok(dimensions.height===500,JSON.stringify(dimensions));assert.ok(dimensions.footer<=dimensions.height+1,JSON.stringify(dimensions));
+ assert.equal(dimensions.rows,4);assert.ok(dimensions.width===1120);assert.ok(dimensions.height===544,JSON.stringify(dimensions));assert.ok(dimensions.footer<=dimensions.height+1,JSON.stringify(dimensions));
 
  async function capture(name){
   window.show();window.focus();window.webContents.focus();let png=null;
@@ -45,9 +45,9 @@ async function smoke({app,window,store,resize,TOPICS,snapshot}){
   inline:boxes[0].top===boxes[1].top&&boxes[0].left<boxes[1].left,
   systemLabelPresent:document.querySelector('#systemInfo')?.textContent.startsWith('SYS: '),fourth:boxes[2].top===boxes[3].top&&boxes[3].bottom<=f.getBoundingClientRect().bottom+2
  };})()`);
- assert.deepEqual(grid,{distinct:4,columns:2,rowGap:'18px',columnGap:'20px',inline:true,systemLabelPresent:true,fourth:true});
+ assert.deepEqual(grid,{distinct:4,columns:2,rowGap:'16px',columnGap:'24px',inline:true,systemLabelPresent:true,fourth:true});
  const cardGeometry=await evaluate(`(()=>{const f=document.querySelector('#feed'),rows=[...f.querySelectorAll('.repo-row')];return rows.map(row=>{const r=row.getBoundingClientRect(),m=row.querySelector('.repo-meta').getBoundingClientRect(),d=row.querySelector('.repo-description').getBoundingClientRect(),c=getComputedStyle(row);return {width:r.width,height:r.height,padding:parseFloat(c.paddingLeft),border:parseFloat(c.borderLeftWidth),metaBottom:m.bottom,descriptionBottom:d.bottom,bottom:r.bottom};});})()`);
- for(const card of cardGeometry){assert.ok(card.width>=450&&card.height>=172&&card.padding>=16&&card.border>=1,JSON.stringify(card));assert.ok(card.metaBottom<=card.bottom&&card.descriptionBottom<=card.bottom,JSON.stringify(card));}
+ for(const card of cardGeometry){assert.ok(card.width>=450&&card.height>=192&&card.padding>=20&&card.border>=1,JSON.stringify(card));assert.ok(card.metaBottom<=card.bottom&&card.descriptionBottom<=card.bottom,JSON.stringify(card));}
  await capture('desktop-preview.png');
  await evaluate("document.getElementById('miniButton').click()");
  await until(()=>evaluate("!document.getElementById('miniIsland').hidden"));
@@ -77,7 +77,7 @@ async function smoke({app,window,store,resize,TOPICS,snapshot}){
  await evaluate(`window.originalRow=document.querySelector('.repo-row');document.querySelector('[data-action=save]').focus();document.querySelector('[data-action=save]').click()`);await until(()=>store.state.saved.length===1);await new Promise(r=>setTimeout(r,100));
  assert.equal(await evaluate(`window.originalRow===document.querySelector('.repo-row')`),true,'Saving must retain the row DOM');
  const fonts=await evaluate(`({description:parseFloat(getComputedStyle(document.querySelector('.repo-description')).fontSize),heading:parseFloat(getComputedStyle(document.querySelector('.repo-name')).fontSize),overflow:document.documentElement.scrollWidth>innerWidth})`);
- assert.deepEqual(fonts,{description:16,heading:26,overflow:false});
+ assert.deepEqual(fonts,{description:18,heading:28,overflow:false});
  await evaluate(`document.querySelector('.repo-name').click()`);await until(()=>store.state.history.length===1);
  assert.equal(snapshot().lastExternal.url,'https://github.com/'+first.full_name);assert.equal(snapshot().lastExternal.kind,'repository');assert.notEqual(store.state.daily.repos[0].id,first.id);assert.equal(store.state.daily.repos[1].id,second.id);
  await until(()=>evaluate(`!!document.querySelector('.toast-undo')`));await evaluate(`document.querySelector('.toast-undo').click()`);await until(()=>store.state.daily.repos[0].id===first.id);

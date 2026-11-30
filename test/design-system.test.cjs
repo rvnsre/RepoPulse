@@ -1,0 +1,6 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict'),D=require('../src/design-tokens.json'),{bounds}=require('../src/layout.cjs');
+function luminance(hex){return hex.slice(1).match(/../g).map(x=>parseInt(x,16)/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4).reduce((sum,x,i)=>sum+x*[.2126,.7152,.0722][i],0);}
+const contrast=(a,b)=>(Math.max(luminance(a),luminance(b))+.05)/(Math.min(luminance(a),luminance(b))+.05);
+test('V21 text tokens meet WCAG AA contrast against card and hover surfaces',()=>{for(const text of ['title','body','muted'])for(const bg of ['card','hover','surface'])assert.ok(contrast(D.palette[text],D.palette[bg])>=4.5,text+' on '+bg);assert.ok(contrast(D.palette.focus,D.palette.card)>=3);});
+test('V21 panel uses readable type, 48 DIP action target, consistent spacing and room for both rows',()=>{assert.ok(D.card.titleFont>=26&&D.card.descriptionFont>=18&&D.card.metaFont>=16);assert.ok(D.next.targetHeight>=48);assert.ok(D.card.columnGap>=16&&D.card.rowGap>=16&&D.card.padding>=16);assert.ok(D.panel.height>=D.spacing.header+8+D.card.rowHeight*2+D.card.rowGap+D.spacing.footer);for(const scale of [100,115,130,150])for(const width of [320,768,1366,1920]){const area={x:0,y:0,width,height:768};const r=bounds(area,{textScale:scale});assert.ok(r.width<=width&&r.height<=area.height&&r.x>=0&&r.y>=0);}});
