@@ -4,16 +4,25 @@
     "height": 12
   },
   "mini": {
-    "width": 480,
-    "height": 76
+    "width": 640,
+    "height": 104
   },
   "panel": {
-    "width": 980,
-    "height": 360
+    "width": 1120,
+    "height": 500
   },
   "next": {
-    "width": 78,
-    "visibleHeight": 25,
-    "targetHeight": 44
+    "width": 120,
+    "visibleHeight": 48,
+    "targetHeight": 48
+  },
+  "card": {
+    "rowHeight": 172,
+    "columnGap": 20,
+    "rowGap": 18,
+    "padding": 16,
+    "titleFont": 26,
+    "descriptionFont": 16,
+    "metaFont": 15
   }
 }

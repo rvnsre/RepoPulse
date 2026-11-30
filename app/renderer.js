@@ -66,7 +66,7 @@ function applyMode(){
 function desiredHeight(){
  if(!expanded)return state.windowPolicy?.reveal?.height??12;
  if(drawer||insightOpen||miniOpen)return undefined;
- if(state.settings.textScale===100)return 360;
+ if(state.settings.textScale===100)return 500;
  const feed=$('feed'),style=getComputedStyle(feed),columns=Number(style.getPropertyValue('--feed-columns'))||1,rows=[];
  [...feed.querySelectorAll('.repo-slot')].forEach((slot,index)=>{
   const row=Math.floor(index/columns);
@@ -141,13 +141,7 @@ function compactProjects(){
 function fitMiniSummary(){
  const text=$('miniSummary');
  if(!miniOpen||!text.clientWidth)return;
- text.classList.add('measuring');
- for(const fit of ['0','1','2','3']){
-  text.dataset.fit=fit;
-  const style=getComputedStyle(text);
-  if(text.scrollHeight<=Math.ceil(parseFloat(style.lineHeight)*3)&&text.scrollHeight<=47)break;
- }
- text.classList.remove('measuring');
+ text.dataset.fit='0'; // Clamp to three lines; never shrink text to fit.
 }
 function compactRepo(id=miniRepoId){
  const picks=compactProjects();
