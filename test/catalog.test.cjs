@@ -1,0 +1,4 @@
+'use strict';
+const test=require('node:test'),a=require('node:assert/strict'),fs=require('node:fs/promises'),os=require('node:os'),path=require('node:path'),{Catalog}=require('../src/catalog.cjs');
+test('partial API response preserves offline catalog; valid response persists real stars',async()=>{const dir=await fs.mkdtemp(path.join(os.tmpdir(),'rp30-'));try{const c=new Catalog(dir,async()=>new Response(JSON.stringify({incomplete_results:true,items:[]})));a.equal(await c.refresh(),false);a.ok(c.items.length>=4);c.fetcher=async()=>new Response(JSON.stringify({items:Array.from({length:4},(_,i)=>({owner:{login:'owner'},name:'repo'+i,stargazers_count:i}))}));a.equal(await c.refresh(),true);const d=new Catalog(dir);await d.load();a.equal(d.items[3].stars,3);a.equal(d.status,'cached');}finally{await fs.rm(dir,{recursive:true,force:true});}});
+

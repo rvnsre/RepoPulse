@@ -1,0 +1,6 @@
+'use strict';
+const test=require('node:test'),a=require('node:assert/strict'),{D,bounds,seed,page,nextIndex,shouldRotate,safeRepo,fromApi}=require('../src/core.cjs');
+test('center native integer coordinates on multiple work areas',()=>{for(const w of [320,768,1365,1920,2560])for(const mode of ['hidden','mini','advanced']){const area={x:-200,y:24,width:w,height:600};const r=bounds(area,mode);a.ok(r.width<=w&&r.height<=600);a.ok(Math.abs(r.x+r.width/2-(area.x+w/2))<=.5);a.equal(r.y,24);}});
+test('four unique repos and deterministic wrap',()=>{a.equal(page(seed,6,4).length,4);a.equal(new Set(page(seed,6,4).map(r=>r.url)).size,4);a.equal(nextIndex(6,4,8),2);a.equal(D.rotationMs,4000);a.equal(shouldRotate('advanced',false,false),false);a.equal(shouldRotate('mini',true,false),false);a.equal(shouldRotate('hidden',false,true),false);a.equal(shouldRotate('mini',false,false),true);});
+test('untrusted links are rebuilt from safe identities',()=>{a.equal(safeRepo({owner:'../evil',name:'x'}),null);a.equal(safeRepo({owner:'foo',name:'bar',url:'javascript:alert(1)',avatar:'https://evil.com/a'}).url,'https://github.com/foo/bar');a.equal(safeRepo({owner:'foo',name:'bar',avatar:'https://evil.com/a'}).avatar,null);a.equal(fromApi([{owner:{login:'foo'},name:'bar',stargazers_count:123}])[0].stars,123);});
+

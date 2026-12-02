@@ -1,52 +1,48 @@
 {
-  "name": "repopulse",
-  "version": "21.0.0",
-  "description": "Your daily open-source signal. A private, personalized GitHub discovery island.",
+  "name": "repopulse-v30",
+  "version": "30.0.0",
+  "description": "A clean-room GitHub discovery island.",
   "main": "app/main.cjs",
   "license": "UNLICENSED",
-  "author": {
-    "name": "Ravan Sariyev",
-    "email": "242032059+rvnsre@users.noreply.github.com"
+  "author": "RepoPulse",
+  "homepage": "https://github.com/rvnsre/RepoPulse",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/rvnsre/RepoPulse.git"
   },
+  "packageManager": "npm@11.19.1",
   "scripts": {
     "start": "electron .",
     "test": "node --test test/*.test.cjs",
-    "test:accessibility": "electron scripts/accessibility-smoke.cjs",
     "check": "node scripts/check.cjs",
-    "dist": "electron-builder --publish never",
-    "dist:dir": "electron-builder --dir --publish never",
-    "smoke": "electron . --smoke-test",
-    "preview": "node scripts/preview.cjs",
+    "smoke": "electron . --smoke",
     "preflight": "node scripts/preflight.cjs",
-    "design:generate": "node scripts/design-tokens.cjs"
+    "dist": "electron-builder --publish never"
   },
   "devDependencies": {
     "axe-core": "4.14.1",
     "electron": "45.3.4",
     "electron-builder": "26.18.0"
   },
+  "overrides": {
+    "minimatch": "11.0.9"
+  },
   "build": {
-    "appId": "dev.rvnsre.repopulse",
-    "productName": "RepoPulse",
+    "appId": "dev.rvnsre.repopulse.v30",
+    "productName": "RepoPulse V30",
     "files": [
       "app/**/*",
       "src/**/*",
       "package.json"
     ],
+    "asar": true,
     "directories": {
       "output": "dist"
     },
-    "asar": true,
     "win": {
       "target": [
         {
           "target": "nsis",
-          "arch": [
-            "x64"
-          ]
-        },
-        {
-          "target": "portable",
           "arch": [
             "x64"
           ]
@@ -56,19 +52,14 @@
     "nsis": {
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
-      "artifactName": "RepoPulse-${version}-Windows-${arch}-Setup.${ext}"
+      "artifactName": "RepoPulse-30.0.0-Windows-${arch}-Setup.${ext}"
     },
     "mac": {
       "target": [
-        {
-          "target": "dmg"
-        },
-        {
-          "target": "zip"
-        }
+        "dmg"
       ],
       "category": "public.app-category.developer-tools",
-      "artifactName": "RepoPulse-${version}-macOS-${arch}.${ext}"
+      "artifactName": "RepoPulse-30.0.0-macOS-${arch}.${ext}"
     },
     "linux": {
       "target": [
@@ -77,34 +68,10 @@
           "arch": [
             "x64"
           ]
-        },
-        {
-          "target": "deb",
-          "arch": [
-            "x64"
-          ]
-        },
-        {
-          "target": "rpm",
-          "arch": [
-            "x64"
-          ]
         }
       ],
       "category": "Development",
-      "artifactName": "RepoPulse-${version}-Linux-${arch}.${ext}"
-    },
-    "portable": {
-      "artifactName": "RepoPulse-${version}-Windows-${arch}-Portable.${ext}"
+      "artifactName": "RepoPulse-30.0.0-Linux-${arch}.${ext}"
     }
-  },
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/rvnsre/RepoPulse.git"
-  },
-  "homepage": "https://github.com/rvnsre/RepoPulse",
-  "overrides": {
-    "minimatch": "11.0.9"
-  },
-  "packageManager": "npm@11.19.1"
+  }
 }

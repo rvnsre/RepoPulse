@@ -1,0 +1,28 @@
+{
+  "hidden": {
+    "width": 152,
+    "height": 22,
+    "radius": 11
+  },
+  "mini": {
+    "width": 600,
+    "height": 96,
+    "radius": 48
+  },
+  "advanced": {
+    "width": 1120,
+    "height": 408,
+    "radius": 28
+  },
+  "rotationMs": 4000,
+  "outer": 32,
+  "header": 64,
+  "footer": 32,
+  "avatar": 52,
+  "title": 28,
+  "description": 16,
+  "meta": 15,
+  "link": 52,
+  "nextWidth": 108,
+  "nextHeight": 44
+}
