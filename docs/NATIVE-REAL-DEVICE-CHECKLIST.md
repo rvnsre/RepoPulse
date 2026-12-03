@@ -11,3 +11,5 @@ Run these checks using the **test candidate**, not the older public V30 Preview 
 | Current browser-window regression | Click a real Firefox/Chrome tab immediately beside/behind the island without disabling the app. Clicking a colored part of the island should never silently trigger the browser instead. |
 
 Capture the app commit, OS version, display scales, browser, repro steps, and result. Label forced Electron scale as **runner emulation**, not a monitor/system setting. Label Quartz runner input as **synthetic native input**, not a physical mouse. A skipped or permission-blocked test is **not verified**, even if its CI job is green. Do not merge a platform regression or widen desktop permissions just to make a test pass.
+
+The platform-policy tests use the production main-process implementation with mocked Electron calls. They prove transitions, focus non-interference, and no unsupported Wayland cursor lookup. They do not prove native mouse delivery.

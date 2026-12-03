@@ -52,14 +52,25 @@ module.exports=async({win,setMode,state,strategy})=>{
     const g=Object.fromEntries(stdout.trim().split('\n').map(line=>line.split('=')));
     return {x:Number(g.X)+Math.round(fx*Number(g.WIDTH)),y:Number(g.Y)+Math.round(fy*Number(g.HEIGHT))};
   };
-  const clickPoint=p=>isWindows?desktopInput('click',p.x,p.y):isMac?quartz('click',p.x,p.y):xdo('mousemove',p.x,p.y,'sleep','.08','click',1);
+  const clickPoint=async p=>{
+    if(isWindows)return desktopInput('click',p.x,p.y);
+    if(!isMac)return xdo('mousemove',p.x,p.y,'sleep','.08','click',1);
+    await quartz('move',p.x,p.y);
+    await until(()=>{
+      const observed=screen.getCursorScreenPoint();
+      return Math.abs(observed.x-p.x)<=1&&Math.abs(observed.y-p.y)<=1;
+    },true,'Quartz movement must be visible to Electron before testing the click');
+    await delay(100);
+    console.log('Quartz cursor observed by Electron:',JSON.stringify({aim:p,actual:screen.getCursorScreenPoint()}));
+    return quartz('click',p.x,p.y);
+  };
   const click=async(fx,fy)=>clickPoint(await point(fx,fy));
   const clicks=()=>back.webContents.executeJavaScript('window.clicks');
   try{
     await back.loadURL('data:text/html,<button id="behind" style="display:block;position:fixed;inset:0;width:100vw;height:100vh;margin:0">Browser tab stand-in</button>');
     await back.webContents.executeJavaScript("window.clicks=0;document.addEventListener('click',()=>window.clicks++);null");
     back.show();
-    const covers=await back.webContents.executeJavaScript("(()=>{const b=document.querySelector('#behind').getBoundingClientRect();return b.x===0&&b.y===0&&b.width===innerWidth&&b.height===innerHeight})()");
+    const covers=await back.webContents.executeJavaScript("(()=>{const b=document.querySelector('#behind').getBoundingClientRect();return b.x===0&&b.y===0&&Math.abs(b.width-innerWidth)<=1&&Math.abs(b.height-innerHeight)<=1})()");
     assert.equal(covers,true,'the fixture button must cover its entire underlay');
     await showMode('mini');
     const firstPoint=await point(.003,.125);

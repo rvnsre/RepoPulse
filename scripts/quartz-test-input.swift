@@ -23,10 +23,15 @@ func postMouse(_ type: CGEventType, _ point: CGPoint) {
     if type == .leftMouseDown || type == .leftMouseUp { event.setIntegerValueField(.mouseEventClickState, value: 1) }
     event.post(tap: .cghidEventTap)
 }
-if args.first == "click",args.count == 3,let x = Double(args[1]),let y = Double(args[2]),x.isFinite,y.isFinite {
+if ["move", "click"].contains(args.first ?? ""),args.count == 3,let x = Double(args[1]),let y = Double(args[2]),x.isFinite,y.isFinite {
     let point = CGPoint(x: x, y: y)
-    postMouse(.mouseMoved, point)
-    Thread.sleep(forTimeInterval: 0.15)
+    if args.first == "move" {
+        guard CGWarpMouseCursorPosition(point) == .success else {
+            fail("Unable to move the test desktop cursor.", 1)
+        }
+        postMouse(.mouseMoved, point)
+        exit(0)
+    }
     postMouse(.leftMouseDown, point)
     Thread.sleep(forTimeInterval: 0.08)
     postMouse(.leftMouseUp, point)
