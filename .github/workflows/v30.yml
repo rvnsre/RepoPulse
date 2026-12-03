@@ -22,16 +22,27 @@ jobs:
   native-hit:
     if: github.ref == 'refs/heads/fix/v30-native-hit-region'
     needs: verify
-    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-latest]
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 10
+    env:
+      RP_ISOLATED_NATIVE_TEST: '1'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version-file: .node-version
       - run: npm ci --no-audit --no-fund
-      - run: sudo apt-get update && sudo apt-get install -y xvfb xdotool
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y xvfb xdotool
+      - name: Native Windows pointer and keyboard
+        if: runner.os == 'Windows'
+        run: npx --no-install electron . --smoke-native-hit --force-device-scale-factor=1
       - name: Native X11 pointer and keyboard at 100%, 125%, and 150%
+        if: runner.os == 'Linux'
         run: |
           for scale in 1 1.25 1.5; do
             dbus-run-session -- xvfb-run -a -s "-screen 0 1920x1080x24" npx --no-install electron . --smoke-native-hit --ozone-platform=x11 --force-device-scale-factor="$scale" --no-sandbox --disable-gpu || exit 1

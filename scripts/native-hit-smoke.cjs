@@ -6,6 +6,19 @@ const {promisify}=require('node:util');
 const {BrowserWindow,screen}=require('electron');
 const run=promisify(execFile);
 const xdo=(...args)=>run('xdotool',args.map(String),{timeout:5000});
+const isWindows=process.platform==='win32';
+// This tool is used only on a disposable CI desktop, never in production.
+const desktopInput=async(action,x=0,y=0)=>{
+  assert.ok(['click','Tab','Return','Escape'].includes(action));
+  assert.ok([x,y].every(Number.isSafeInteger));
+  const api="using System; using System.Runtime.InteropServices; public static class Input { [DllImport(\"user32.dll\")] public static extern bool SetCursorPos(int x,int y); [DllImport(\"user32.dll\")] public static extern void mouse_event(uint f,uint x,uint y,uint d,UIntPtr e); [DllImport(\"user32.dll\")] public static extern void keybd_event(byte k,byte s,uint f,UIntPtr e); }";
+  const prefix="Add-Type -TypeDefinition '"+api+"'; ";
+  const key={Tab:9,Return:13,Escape:27}[action];
+  const cmd=action==='click'
+    ? "if (-not [Input]::SetCursorPos("+x+","+y+")) { throw 'SetCursorPos failed' }; Start-Sleep -Milliseconds 50; [Input]::mouse_event(2,0,0,0,[UIntPtr]::Zero); [Input]::mouse_event(4,0,0,0,[UIntPtr]::Zero)"
+    : "[Input]::keybd_event("+key+",0,0,[UIntPtr]::Zero); [Input]::keybd_event("+key+",0,2,[UIntPtr]::Zero)";
+  await run('powershell.exe',['-NoLogo','-NoProfile','-NonInteractive','-Command',prefix+cmd],{timeout:15000});
+};
 
 async function until(get,expected,label){
   for(let t=0;t<25;t++){
@@ -15,18 +28,24 @@ async function until(get,expected,label){
   assert.equal(await get(),expected,label);
 }
 module.exports=async({win,setMode,state,strategy})=>{
-  assert.equal(process.platform,'linux');
+  assert.ok(process.platform==='linux'||isWindows);
+  assert.equal(process.env.RP_ISOLATED_NATIVE_TEST,'1','Native input tests require an isolated test desktop');
   assert.equal(strategy,'shape','OS test must run the exact production native shape path');
   const work=screen.getDisplayMatching(win.getBounds()).workArea;
   const back=new BrowserWindow({...work,show:false,frame:false,backgroundColor:'#ffffff',webPreferences:{contextIsolation:true,nodeIntegration:false,sandbox:true}});
-  const wid=win.getNativeWindowHandle().readUInt32LE(0);
+  const wid=isWindows?null:win.getNativeWindowHandle().readUInt32LE(0);
   const showMode=async(mode)=>{
     setMode(mode);
     await until(()=>win.webContents.executeJavaScript("document.querySelector('[data-mode]:not([hidden])').dataset.mode"),mode,'renderer matches native mode');
-    await xdo('windowraise',wid);
+    if(isWindows)win.moveTop();else await xdo('windowraise',wid);
     await delay(100);
   };
   const click=async(fx,fy)=>{
+    if(isWindows){
+      const b=win.getContentBounds();
+      const p=screen.dipToScreenPoint({x:b.x+Math.round(fx*b.width),y:b.y+Math.round(fy*b.height)});
+      return desktopInput('click',p.x,p.y);
+    }
     const {stdout}=await xdo('getwindowgeometry','--shell',wid);
     const g=Object.fromEntries(stdout.trim().split('\n').map(line=>line.split('=')));
     await xdo('mousemove',Number(g.X)+Math.round(fx*Number(g.WIDTH)), Number(g.Y)+Math.round(fy*Number(g.HEIGHT)), 'click', 1);
@@ -34,7 +53,7 @@ module.exports=async({win,setMode,state,strategy})=>{
   const clicks=()=>back.webContents.executeJavaScript('window.clicks');
   try{
     await back.loadURL('data:text/html,<button id="behind" style="position:fixed;inset:0">Browser tab stand-in</button>');
-    await back.webContents.executeJavaScript("window.clicks=0;document.querySelector('#behind').onclick=()=>window.clicks++");
+    await back.webContents.executeJavaScript("window.clicks=0;document.querySelector('#behind').onclick=()=>window.clicks++;null");
     back.show();
     await showMode('mini');
     const expectedScale=Number(process.argv.find(x=>x.startsWith('--force-device-scale-factor='))?.split('=')[1]||1);
@@ -47,13 +66,17 @@ module.exports=async({win,setMode,state,strategy})=>{
 
     // Send hardware keyboard events only to the controlled Xvfb desktop.
     await showMode('hidden');
-    await xdo('windowfocus',wid);
-    await xdo('key','Tab');
+    if(isWindows){
+      win.focus();
+      await until(()=>win.isFocused(),true,'test island owns window keyboard focus');
+    }else await xdo('windowfocus',wid);
+    const key=name=>isWindows?desktopInput(name):xdo('key',name);
+    await key('Tab');
     await until(()=>win.webContents.executeJavaScript('document.activeElement.id'),'reveal','Tab focuses Hidden controls');
-    await xdo('key','Return');
+    await key('Return');
     await until(()=>state().mode,'mini','keyboard activates Hidden controls');
-    await xdo('key','Escape');
+    await key('Escape');
     await until(()=>state().mode,'hidden','Escape returns to Hidden mode');
-    console.log('Native X11 click-through and keyboard passed: scale '+expectedScale);
+    console.log('Native '+process.platform+' click-through and keyboard passed: scale '+expectedScale);
   }finally{back.destroy();}
 };
