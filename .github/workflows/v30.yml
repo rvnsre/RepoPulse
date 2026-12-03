@@ -38,7 +38,7 @@ jobs:
       - if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y xvfb libgtk-3-0 libnss3 libasound2t64 libgbm1
       - if: runner.os == 'Linux'
-        run: xvfb-run -a npm run smoke -- --no-sandbox
+        run: dbus-run-session -- xvfb-run -a npm run smoke -- --no-sandbox --disable-gpu
       - if: runner.os != 'Linux'
         run: npm run smoke
       - uses: actions/upload-artifact@v4
