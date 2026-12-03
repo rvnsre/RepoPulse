@@ -38,7 +38,7 @@ module.exports=async({win,setMode,state,strategy})=>{
   const showMode=async(mode)=>{
     setMode(mode);
     await until(()=>win.webContents.executeJavaScript("document.querySelector('[data-mode]:not([hidden])').dataset.mode"),mode,'renderer matches native mode');
-    if(isWindows)win.moveTop();else await xdo('windowraise',wid);
+    if(isWindows)win.moveTop();else await xdo('windowactivate','--sync',wid);
     await delay(100);
   };
   const point=async(fx,fy)=>{
@@ -65,8 +65,7 @@ module.exports=async({win,setMode,state,strategy})=>{
     back.show();
     if(!isWindows){
       const backId=back.getNativeWindowHandle().readUInt32LE(0);
-      await xdo('windowraise',backId);
-      await xdo('windowfocus',backId);
+      await xdo('windowactivate','--sync',backId);
     }
     back.focus();
     await delay(150);
@@ -81,9 +80,8 @@ module.exports=async({win,setMode,state,strategy})=>{
     assert.equal(await win.webContents.executeJavaScript('window.devicePixelRatio'),expectedScale);
     await click(.003,.125);await until(clicks,1,'translucent Mini corner reaches app underneath');
     if(!isWindows){
-      // Underlay just received the outside click. In bare Xvfb there is no
-      // window manager to activate an unfocused window when clicked.
-      await xdo('windowfocus',wid);
+      // Restore application focus after intentionally clicking the underlay.
+      await xdo('windowactivate','--sync',wid);
       console.log('Visible region probe:',JSON.stringify(await point(.5,.5)));
     }
     await click(.5,.5);
@@ -98,7 +96,7 @@ module.exports=async({win,setMode,state,strategy})=>{
     if(isWindows){
       win.focus();
       await until(()=>win.isFocused(),true,'test island owns window keyboard focus');
-    }else await xdo('windowfocus',wid);
+    }else await xdo('windowactivate','--sync',wid);
     const key=name=>isWindows?desktopInput(name):xdo('key',name);
     await key('Tab');
     await until(()=>win.webContents.executeJavaScript('document.activeElement.id'),'reveal','Tab focuses Hidden controls');

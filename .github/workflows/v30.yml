@@ -37,7 +37,7 @@ jobs:
           node-version-file: .node-version
       - run: npm ci --no-audit --no-fund
       - if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y xvfb xdotool
+        run: sudo apt-get update && sudo apt-get install -y xvfb xdotool openbox xcompmgr
       - name: Native Windows pointer and keyboard
         if: runner.os == 'Windows'
         run: npx --no-install electron . --smoke-native-hit --force-device-scale-factor=1
@@ -45,7 +45,17 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           for scale in 1 1.25 1.5; do
-            dbus-run-session -- xvfb-run -a -s "-screen 0 1920x1080x24" npx --no-install electron . --smoke-native-hit --ozone-platform=x11 --force-device-scale-factor="$scale" --no-sandbox --disable-gpu || exit 1
+            dbus-run-session -- xvfb-run -a -s "-screen 0 1920x1080x24" bash -euc '
+              openbox --sm-disable &
+              for i in {1..80}; do
+                xprop -root -notype _NET_SUPPORTING_WM_CHECK | grep -q "window id" && break
+                sleep .1
+              done
+              xprop -root -notype _NET_SUPPORTING_WM_CHECK | grep -q "window id"
+              xcompmgr -a &
+              sleep .25
+              exec npx --no-install electron . --smoke-native-hit --ozone-platform=x11 --force-device-scale-factor="$1" --no-sandbox --disable-gpu
+            ' bash "$scale" || exit 1
           done
   package:
     needs: verify
