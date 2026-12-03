@@ -31,7 +31,7 @@ async function until(get,expected,label){
 module.exports=async({win,setMode,state,strategy})=>{
   assert.ok(process.platform==='linux'||isWindows);
   assert.equal(process.env.RP_ISOLATED_NATIVE_TEST,'1','Native input tests require an isolated test desktop');
-  assert.equal(strategy,'shape','OS test must run the exact production native shape path');
+  assert.equal(strategy,isWindows?'shape':'pointer','OS test must run the exact production hit path');
   const work=screen.getDisplayMatching(win.getBounds()).workArea;
   const back=new BrowserWindow({...work,show:false,frame:false,resizable:false,backgroundColor:'#ffffff',webPreferences:{contextIsolation:true,nodeIntegration:false,sandbox:true}});
   const wid=isWindows?null:win.getNativeWindowHandle().readUInt32LE(0);

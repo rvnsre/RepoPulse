@@ -25,7 +25,7 @@ function contains(rows,x,y){
 // Wayland does not expose global pointer positions. If native shapes are not
 // supported there, keep the window interactive and allow full keyboard hide.
 function hitStrategy(platform,{wayland=false,shape=false}={}){
-  if((platform==='win32'||(platform==='linux'&&!wayland))&&shape)return 'shape';
+  if(platform==='win32'&&shape)return 'shape';
   return wayland?'rectangle':platform==='darwin'||platform==='win32'||platform==='linux'?'pointer':'rectangle';
 }
 module.exports={regions,contains,hitStrategy};

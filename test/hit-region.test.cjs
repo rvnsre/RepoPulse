@@ -22,7 +22,7 @@ test('scanline bounds stay in client DIP area after shrink, with no gaps in its 
 });
 test('platform policy never falls back to global cursor on native Wayland',()=>{
   a.equal(hitStrategy('win32',{shape:true}),'shape');
-  a.equal(hitStrategy('linux',{shape:true}),'shape');
+  a.equal(hitStrategy('linux',{shape:true}),'pointer');
   a.equal(hitStrategy('linux',{wayland:true,shape:true}),'rectangle');
   a.equal(hitStrategy('linux'),'pointer');
   a.equal(hitStrategy('darwin'),'pointer');
