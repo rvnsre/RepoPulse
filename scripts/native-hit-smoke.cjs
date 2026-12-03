@@ -41,38 +41,20 @@ module.exports=async({win,setMode,state,strategy})=>{
     if(isWindows)win.moveTop();else await xdo('windowraise',wid);
     await delay(100);
   };
-  const click=async(fx,fy)=>{
-    if(isWindows){
-      const b=win.getContentBounds();
-      const p=screen.dipToScreenPoint({x:b.x+Math.round(fx*b.width),y:b.y+Math.round(fy*b.height)});
-      return desktopInput('click',p.x,p.y);
-    }
-    const {stdout}=await xdo('getwindowgeometry','--shell',wid);
-    const g=Object.fromEntries(stdout.trim().split('\n').map(line=>line.split('=')));
-    await xdo('mousemove',Number(g.X)+Math.round(fx*Number(g.WIDTH)), Number(g.Y)+Math.round(fy*Number(g.HEIGHT)), 'sleep', '.08', 'click', 1);
-  };
-  const clicks=()=>back.webContents.executeJavaScript('window.clicks');
-  try{
-    await back.loadURL('data:text/html,<button id="behind" style="display:block;position:fixed;inset:0;width:100vw;height:100vh;margin:0">Browser tab stand-in</button>');
-    await back.webContents.executeJavaScript("window.clicks=0;document.querySelector('#behind').onclick=()=>window.clicks++;null");
+  const point=async(fx,fy)=>{
+    const firstPoint=await point(.003,.013);
+    win.hide();
     back.show();
-    const covers=await back.webContents.executeJavaScript("(()=>{const b=document.querySelector('#behind').getBoundingClientRect();return b.x===0&&b.y===0&&b.width===innerWidth&&b.height===innerHeight})()");
-    assert.equal(covers,true,'the fixture button must cover its entire underlay');
-    await showMode('mini');
-    // Positive control: confirm a native click at the exact test point can
-    // reach the fixture before we show the overlay that is under test.
-    if(isWindows){
-      const b=win.getContentBounds();
-      win.hide();
-      back.focus();
-      await delay(150);
-      console.log('Windows native test:',JSON.stringify({pointBounds:b,back:back.getContentBounds(),isBackFocused:back.isFocused(),backHandle:back.getNativeWindowHandle().readBigUInt64LE(0).toString(),overlayHandle:win.getNativeWindowHandle().readBigUInt64LE(0).toString()}));
-      const p=screen.dipToScreenPoint({x:b.x+Math.round(.003*b.width),y:b.y+Math.round(.013*b.height)});
-      await desktopInput('click',p.x,p.y);
-    }else{
-      await xdo('windowraise',back.getNativeWindowHandle().readUInt32LE(0));
-      await click(.003,.013);
+    if(!isWindows){
+      const backId=back.getNativeWindowHandle().readUInt32LE(0);
+      await xdo('windowraise',backId);
+      await xdo('windowfocus',backId);
     }
+    back.focus();
+    await delay(150);
+    console.log('Native test control geometry:',JSON.stringify({firstPoint,back:back.getContentBounds(),isBackFocused:back.isFocused(),isOverlayVisible:win.isVisible(),backHandle:back.getNativeWindowHandle().toString('hex'),overlayHandle:win.getNativeWindowHandle().toString('hex')}));
+    await clickPoint(firstPoint);
+    if(!isWindows)console.log('Native cursor after control:',(await xdo('getmouselocation','--shell')).stdout.trim());
     await until(clicks,1,'native input positive control reaches the underlay');
     await back.webContents.executeJavaScript('window.clicks=0');
     win.show();
