@@ -64,3 +64,39 @@ jobs:
             dist/SHA256SUMS.txt
           if-no-files-found: error
 
+  publish-preview:
+    name: Publish tested V30 preview
+    if: github.event_name == 'push' && github.repository == 'rvnsre/RepoPulse' && github.ref == 'refs/heads/repopulse-v30-clean'
+    needs: [verify, package]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TARGET_SHA: ${{ github.sha }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: RepoPulse-V30-*
+          path: artifacts
+      - name: Verify complete installer matrix and publish preview
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir upload
+          for platform in windows-latest macos-15 macos-15-intel ubuntu-24.04; do
+            d="artifacts/RepoPulse-V30-$platform"
+            (cd "$d" && sha256sum -c --strict SHA256SUMS.txt)
+            find "$d" -maxdepth 1 -type f \( -name '*.exe' -o -name '*.dmg' -o -name '*.AppImage' \) -exec cp -n -t upload -- {} +
+          done
+          shopt -s nullglob
+          win=(upload/*Windows*x64*.exe)
+          mac_arm=(upload/*macOS*arm64*.dmg)
+          mac_intel=(upload/*macOS*x64*.dmg)
+          linux=(upload/*Linux*x86_64*.AppImage upload/*Linux*x64*.AppImage)
+          [[ ${#win[@]} == 1 && ${#mac_arm[@]} == 1 && ${#mac_intel[@]} == 1 && ${#linux[@]} == 1 ]]
+          (cd upload && sha256sum -- *.exe *.dmg *.AppImage > SHA256SUMS.txt)
+          gh release create v30.0.0-preview.1 upload/* \
+            --target "$TARGET_SHA" --title 'RepoPulse V30 Preview 1' --prerelease \
+            --notes 'Clean-room Dynamic Island preview. GitHub CI verified native app smoke tests, accessibility, and installer checksums for Windows x64, macOS Intel/Apple Silicon, and Linux x64. The smoke tests run the source app; signed/notarized installation, real-device behaviour, and pixel-perfect design fidelity have not been confirmed. The stable release remains unchanged.'
