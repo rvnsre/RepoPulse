@@ -33,7 +33,7 @@ module.exports=async({win,setMode,state,strategy})=>{
   assert.equal(process.env.RP_ISOLATED_NATIVE_TEST,'1','Native input tests require an isolated test desktop');
   assert.equal(strategy,'shape','OS test must run the exact production native shape path');
   const work=screen.getDisplayMatching(win.getBounds()).workArea;
-  const back=new BrowserWindow({...work,show:false,frame:false,backgroundColor:'#ffffff',webPreferences:{contextIsolation:true,nodeIntegration:false,sandbox:true}});
+  const back=new BrowserWindow({...work,show:false,frame:false,resizable:false,backgroundColor:'#ffffff',webPreferences:{contextIsolation:true,nodeIntegration:false,sandbox:true}});
   const wid=isWindows?null:win.getNativeWindowHandle().readUInt32LE(0);
   const showMode=async(mode)=>{
     setMode(mode);
@@ -60,7 +60,7 @@ module.exports=async({win,setMode,state,strategy})=>{
     const covers=await back.webContents.executeJavaScript("(()=>{const b=document.querySelector('#behind').getBoundingClientRect();return b.x===0&&b.y===0&&b.width===innerWidth&&b.height===innerHeight})()");
     assert.equal(covers,true,'the fixture button must cover its entire underlay');
     await showMode('mini');
-    const firstPoint=await point(.003,.013);
+    const firstPoint=await point(.003,.125);
     win.hide();
     back.show();
     if(!isWindows){
@@ -79,11 +79,11 @@ module.exports=async({win,setMode,state,strategy})=>{
     await showMode('mini');
     const expectedScale=Number(process.argv.find(x=>x.startsWith('--force-device-scale-factor='))?.split('=')[1]||1);
     assert.equal(await win.webContents.executeJavaScript('window.devicePixelRatio'),expectedScale);
-    await click(.003,.013);await until(clicks,1,'translucent Mini corner reaches app underneath');
+    await click(.003,.125);await until(clicks,1,'translucent Mini corner reaches app underneath');
     await click(.25,.5);await until(()=>state().mode,'advanced','visible Mini surface expands');
     assert.equal(await clicks(),1,'visible Mini click must not leak through');
     await showMode('advanced');
-    await click(.001,.996);await until(clicks,2,'translucent Advanced corner reaches app underneath');
+    await click(.001,.978);await until(clicks,2,'translucent Advanced corner reaches app underneath');
 
     // Send hardware keyboard events only to the controlled Xvfb desktop.
     await showMode('hidden');
