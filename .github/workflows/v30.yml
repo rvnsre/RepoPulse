@@ -1,7 +1,7 @@
 name: V30 clean-room build
 on:
   push:
-    branches: [repopulse-v30-clean, fix/v30-native-hit-region]
+    branches: [repopulse-v30-clean, fix/v30-native-hit-region, test/v30-native-platform-coverage]
   workflow_dispatch:
 permissions:
   contents: read
@@ -57,7 +57,48 @@ jobs:
               exec npx --no-install electron . --smoke-native-hit --ozone-platform=x11 --force-device-scale-factor="$1" --no-sandbox --disable-gpu
             ' bash "$scale" || exit 1
           done
+  extended-native-coverage:
+    if: github.ref == 'refs/heads/test/v30-native-platform-coverage'
+    needs: verify
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, scale: '1' }
+          - { os: windows-latest, scale: '1.25' }
+          - { os: windows-latest, scale: '1.5' }
+          - { os: macos-15, scale: 'runner' }
+          - { os: macos-15-intel, scale: 'runner' }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    env:
+      RP_ISOLATED_NATIVE_TEST: '1'
+      RP_SCALE: ${{ matrix.scale }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+      - run: npm ci --no-audit --no-fund
+      - name: Windows native pointer and keyboard at selected Electron scale
+        if: runner.os == 'Windows'
+        run: npx --no-install electron . --smoke-native-hit "--force-device-scale-factor=$env:RP_SCALE"
+      - name: Attempt macOS native pointer and keyboard without changing permissions
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          export RP_QUARTZ_INPUT="$RUNNER_TEMP/rp-quartz-input"
+          swiftc scripts/quartz-test-input.swift -o "$RP_QUARTZ_INPUT"
+          probe=0
+          "$RP_QUARTZ_INPUT" preflight || probe=$?
+          case "$probe" in
+            0) npx --no-install electron . --smoke-native-hit --disable-gpu ;;
+            77) echo "::warning::Quartz posting is unavailable. Native macOS click-through and keyboard verification skipped (not passed)."
+                echo 'Native macOS input: NOT VERIFIED. Hosted runner did not permit Quartz events.' >> "$GITHUB_STEP_SUMMARY" ;;
+            *) exit "$probe" ;;
+          esac
   package:
+    if: github.ref != 'refs/heads/test/v30-native-platform-coverage'
     needs: verify
     strategy:
       fail-fast: false
