@@ -37,7 +37,7 @@ jobs:
           node-version-file: .node-version
       - run: npm ci --no-audit --no-fund
       - if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y xvfb xdotool openbox xcompmgr
+        run: sudo apt-get update && sudo apt-get install -y xvfb xdotool openbox xcompmgr x11-utils
       - name: Native Windows pointer and keyboard
         if: runner.os == 'Windows'
         run: npx --no-install electron . --smoke-native-hit --force-device-scale-factor=1
@@ -77,8 +77,10 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y xvfb libgtk-3-0 libnss3 libasound2t64 libgbm1
       - if: runner.os == 'Linux'
         run: dbus-run-session -- xvfb-run -a npm run smoke -- --no-sandbox --disable-gpu
-      - if: runner.os != 'Linux'
+      - if: runner.os == 'Windows'
         run: npm run smoke
+      - if: runner.os == 'macOS'
+        run: npm run smoke -- --disable-gpu
       - uses: actions/upload-artifact@v4
         with:
           name: V30-evidence-${{ matrix.os }}
