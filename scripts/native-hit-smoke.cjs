@@ -66,7 +66,7 @@ module.exports=async({win,setMode,state,strategy})=>{
       const p=screen.dipToScreenPoint({x:b.x+Math.round(.003*b.width),y:b.y+Math.round(.013*b.height)});
       await desktopInput('click',p.x,p.y);
     }else{
-      await xdo('windowlower',wid);
+      await xdo('windowraise',back.getNativeWindowHandle().readUInt32LE(0));
       await click(.003,.013);
     }
     await until(clicks,1,'native input positive control reaches the underlay');
