@@ -80,7 +80,15 @@ module.exports=async({win,setMode,state,strategy})=>{
     const expectedScale=Number(process.argv.find(x=>x.startsWith('--force-device-scale-factor='))?.split('=')[1]||1);
     assert.equal(await win.webContents.executeJavaScript('window.devicePixelRatio'),expectedScale);
     await click(.003,.125);await until(clicks,1,'translucent Mini corner reaches app underneath');
-    await click(.25,.5);await until(()=>state().mode,'advanced','visible Mini surface expands');
+    if(!isWindows){
+      // Underlay just received the outside click. In bare Xvfb there is no
+      // window manager to activate an unfocused window when clicked.
+      await xdo('windowfocus',wid);
+      console.log('Visible region probe:',JSON.stringify(await point(.5,.5)));
+    }
+    await click(.5,.5);
+    if(!isWindows)console.log('Native cursor in visible region:',(await xdo('getmouselocation','--shell')).stdout.trim());
+    await until(()=>state().mode,'advanced','visible Mini surface expands');
     assert.equal(await clicks(),1,'visible Mini click must not leak through');
     await showMode('advanced');
     await click(.001,.978);await until(clicks,2,'translucent Advanced corner reaches app underneath');
