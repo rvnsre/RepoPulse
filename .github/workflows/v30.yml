@@ -1,7 +1,7 @@
 name: V30 clean-room build
 on:
   push:
-    branches: [repopulse-v30-clean]
+    branches: [repopulse-v30-clean, fix/v30-native-hit-region]
   workflow_dispatch:
 permissions:
   contents: read
@@ -19,6 +19,44 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - run: npm test
       - run: npm run check
+  native-hit:
+    if: github.ref == 'refs/heads/fix/v30-native-hit-region'
+    needs: verify
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    env:
+      RP_ISOLATED_NATIVE_TEST: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+      - run: npm ci --no-audit --no-fund
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y xvfb xdotool openbox xcompmgr x11-utils
+      - name: Native Windows pointer and keyboard
+        if: runner.os == 'Windows'
+        run: npx --no-install electron . --smoke-native-hit --force-device-scale-factor=1
+      - name: Native X11 pointer and keyboard at 100%, 125%, and 150%
+        if: runner.os == 'Linux'
+        run: |
+          for scale in 1 1.25 1.5; do
+            dbus-run-session -- xvfb-run -a -s "-screen 0 1920x1080x24" bash -euc '
+              openbox --sm-disable &
+              for i in {1..80}; do
+                xprop -root -notype _NET_SUPPORTING_WM_CHECK | grep -q "window id" && break
+                sleep .1
+              done
+              xprop -root -notype _NET_SUPPORTING_WM_CHECK | grep -q "window id"
+              xcompmgr -a &
+              sleep .25
+              exec npx --no-install electron . --smoke-native-hit --ozone-platform=x11 --force-device-scale-factor="$1" --no-sandbox --disable-gpu
+            ' bash "$scale" || exit 1
+          done
   package:
     needs: verify
     strategy:
@@ -39,8 +77,10 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y xvfb libgtk-3-0 libnss3 libasound2t64 libgbm1
       - if: runner.os == 'Linux'
         run: dbus-run-session -- xvfb-run -a npm run smoke -- --no-sandbox --disable-gpu
-      - if: runner.os != 'Linux'
+      - if: runner.os == 'Windows'
         run: npm run smoke
+      - if: runner.os == 'macOS'
+        run: npm run smoke -- --disable-gpu
       - uses: actions/upload-artifact@v4
         with:
           name: V30-evidence-${{ matrix.os }}
