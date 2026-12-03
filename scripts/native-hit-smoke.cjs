@@ -11,13 +11,14 @@ const isWindows=process.platform==='win32';
 const desktopInput=async(action,x=0,y=0)=>{
   assert.ok(['click','Tab','Return','Escape'].includes(action));
   assert.ok([x,y].every(Number.isSafeInteger));
-  const api="using System; using System.Runtime.InteropServices; public static class Input { [DllImport(\"user32.dll\")] public static extern bool SetCursorPos(int x,int y); [DllImport(\"user32.dll\")] public static extern void mouse_event(uint f,uint x,uint y,uint d,UIntPtr e); [DllImport(\"user32.dll\")] public static extern void keybd_event(byte k,byte s,uint f,UIntPtr e); }";
+  const api="using System; using System.Runtime.InteropServices; public static class Input { [StructLayout(LayoutKind.Sequential)] public struct Point { public int X; public int Y; } [DllImport(\"user32.dll\")] public static extern bool GetCursorPos(out Point p); [DllImport(\"user32.dll\")] public static extern IntPtr WindowFromPoint(Point p); [DllImport(\"user32.dll\")] public static extern IntPtr GetAncestor(IntPtr w,uint f); [DllImport(\"user32.dll\")] public static extern bool SetCursorPos(int x,int y); [DllImport(\"user32.dll\")] public static extern void mouse_event(uint f,uint x,uint y,uint d,UIntPtr e); [DllImport(\"user32.dll\")] public static extern void keybd_event(byte k,byte s,uint f,UIntPtr e); }";
   const prefix="Add-Type -TypeDefinition '"+api+"'; ";
   const key={Tab:9,Return:13,Escape:27}[action];
   const cmd=action==='click'
-    ? "if (-not [Input]::SetCursorPos("+x+","+y+")) { throw 'SetCursorPos failed' }; Start-Sleep -Milliseconds 50; [Input]::mouse_event(2,0,0,0,[UIntPtr]::Zero); [Input]::mouse_event(4,0,0,0,[UIntPtr]::Zero)"
+    ? "if (-not [Input]::SetCursorPos("+x+","+y+")) { throw 'SetCursorPos failed' }; Start-Sleep -Milliseconds 100; $p=[Input+Point]::new(); [void][Input]::GetCursorPos([ref]$p); $w=[Input]::GetAncestor([Input]::WindowFromPoint($p),2); Write-Output ('cursor='+$p.X+','+$p.Y+' top-level handle='+$w.ToInt64()); [Input]::mouse_event(2,0,0,0,[UIntPtr]::Zero); Start-Sleep -Milliseconds 80; [Input]::mouse_event(4,0,0,0,[UIntPtr]::Zero)"
     : "[Input]::keybd_event("+key+",0,0,[UIntPtr]::Zero); [Input]::keybd_event("+key+",0,2,[UIntPtr]::Zero)";
-  await run('powershell.exe',['-NoLogo','-NoProfile','-NonInteractive','-Command',prefix+cmd],{timeout:15000});
+  const {stdout}=await run('powershell.exe',['-NoLogo','-NoProfile','-NonInteractive','-Command',prefix+cmd],{timeout:15000});
+  if(action==='click')console.log(stdout.trim());
 };
 
 async function until(get,expected,label){
@@ -48,7 +49,7 @@ module.exports=async({win,setMode,state,strategy})=>{
     }
     const {stdout}=await xdo('getwindowgeometry','--shell',wid);
     const g=Object.fromEntries(stdout.trim().split('\n').map(line=>line.split('=')));
-    await xdo('mousemove',Number(g.X)+Math.round(fx*Number(g.WIDTH)), Number(g.Y)+Math.round(fy*Number(g.HEIGHT)), 'click', 1);
+    await xdo('mousemove',Number(g.X)+Math.round(fx*Number(g.WIDTH)), Number(g.Y)+Math.round(fy*Number(g.HEIGHT)), 'sleep', '.08', 'click', 1);
   };
   const clicks=()=>back.webContents.executeJavaScript('window.clicks');
   try{
@@ -62,7 +63,10 @@ module.exports=async({win,setMode,state,strategy})=>{
     // reach the fixture before we show the overlay that is under test.
     if(isWindows){
       const b=win.getContentBounds();
-      await win.hide();
+      win.hide();
+      back.focus();
+      await delay(150);
+      console.log('Windows native test:',JSON.stringify({pointBounds:b,back:back.getContentBounds(),isBackFocused:back.isFocused(),backHandle:back.getNativeWindowHandle().readBigUInt64LE(0).toString(),overlayHandle:win.getNativeWindowHandle().readBigUInt64LE(0).toString()}));
       const p=screen.dipToScreenPoint({x:b.x+Math.round(.003*b.width),y:b.y+Math.round(.013*b.height)});
       await desktopInput('click',p.x,p.y);
     }else{
