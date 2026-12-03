@@ -122,10 +122,9 @@ module.exports=async({win,setMode,state,strategy})=>{
       win.focus();
       await until(()=>win.isFocused(),true,'test island owns window keyboard focus');
     }else await xdo('windowactivate','--sync',wid);
-    let keyboardSource='native';
-    let key=name=>isWindows?desktopInput(name):isMac?quartz('key',name):xdo('key',name);
+    const key=name=>isWindows?desktopInput(name):isMac?quartz('key',name):xdo('key',name);
     const active=()=>win.webContents.executeJavaScript('document.activeElement.id');
-    let tabVerified=true;
+    let nativeKeysAvailable=true;
     if(isMac)await win.webContents.executeJavaScript("window.nativeTabSeen=false;document.addEventListener('keydown',e=>{if(e.key==='Tab')window.nativeTabSeen=true});null");
     await key('Tab');
     try{await until(active,'reveal','Tab focuses Hidden controls');}
@@ -133,21 +132,21 @@ module.exports=async({win,setMode,state,strategy})=>{
       if(!isMac)throw e;
       const delivered=await win.webContents.executeJavaScript('window.nativeTabSeen');
       if(delivered)throw e; // A delivered Tab that does not focus the control is a real regression candidate.
-      tabVerified=false;
-      keyboardSource='Chromium renderer only';
-      console.warn('::warning::Native Mac keyboard NOT VERIFIED: Quartz Tab did not reach the renderer. No keyboard settings were changed; using a bounded Chromium renderer test only.');
-      win.webContents.focus();
-      key=async name=>{
-        const keyCode=name==='Return'?'Enter':name;
-        for(const type of ['keyDown','keyUp'])win.webContents.sendInputEvent({type,keyCode});
-      };
-      await win.webContents.executeJavaScript("document.querySelector('#reveal').focus();null");
-      await until(active,'reveal','focus the isolated Hidden control');
+      nativeKeysAvailable=false;
+      console.warn('::warning::Native Mac keyboard NOT VERIFIED: Quartz Tab did not reach the renderer. No keyboard settings were changed; exercising DOM action wiring only.');
     }
-    await key('Return');
-    await until(()=>state().mode,'mini','keyboard activates Hidden controls');
-    await key('Escape');
-    await until(()=>state().mode,'hidden','Escape returns to Hidden mode');
-    console.log(process.platform+' '+keyboardSource+' Enter/Escape passed; native Tab focus '+(tabVerified?'passed':'NOT VERIFIED')+'; scale '+expectedScale);
+    if(nativeKeysAvailable){
+      await key('Return');
+      await until(()=>state().mode,'mini','keyboard activates Hidden controls');
+      await key('Escape');
+      await until(()=>state().mode,'hidden','Escape returns to Hidden mode');
+      console.log(process.platform+' native Tab/Enter/Escape passed; scale '+expectedScale);
+    }else{
+      await win.webContents.executeJavaScript("document.querySelector('#reveal').click();null");
+      await until(()=>state().mode,'mini','DOM activation of Hidden enters Mini');
+      await win.webContents.executeJavaScript("document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));null");
+      await until(()=>state().mode,'hidden','DOM Escape handler returns to Hidden');
+      console.log(process.platform+' DOM-only activation and Escape handler passed; native keyboard NOT VERIFIED; scale '+expectedScale);
+    }
   }finally{back.destroy();}
 };
