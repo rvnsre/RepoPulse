@@ -42,6 +42,24 @@ module.exports=async({win,setMode,state,strategy})=>{
     await delay(100);
   };
   const point=async(fx,fy)=>{
+    if(isWindows){
+      const b=win.getContentBounds();
+      return screen.dipToScreenPoint({x:b.x+Math.round(fx*b.width),y:b.y+Math.round(fy*b.height)});
+    }
+    const {stdout}=await xdo('getwindowgeometry','--shell',wid);
+    const g=Object.fromEntries(stdout.trim().split('\n').map(line=>line.split('=')));
+    return {x:Number(g.X)+Math.round(fx*Number(g.WIDTH)),y:Number(g.Y)+Math.round(fy*Number(g.HEIGHT))};
+  };
+  const clickPoint=p=>isWindows?desktopInput('click',p.x,p.y):xdo('mousemove',p.x,p.y,'sleep','.08','click',1);
+  const click=async(fx,fy)=>clickPoint(await point(fx,fy));
+  const clicks=()=>back.webContents.executeJavaScript('window.clicks');
+  try{
+    await back.loadURL('data:text/html,<button id="behind" style="display:block;position:fixed;inset:0;width:100vw;height:100vh;margin:0">Browser tab stand-in</button>');
+    await back.webContents.executeJavaScript("window.clicks=0;document.addEventListener('click',()=>window.clicks++);null");
+    back.show();
+    const covers=await back.webContents.executeJavaScript("(()=>{const b=document.querySelector('#behind').getBoundingClientRect();return b.x===0&&b.y===0&&b.width===innerWidth&&b.height===innerHeight})()");
+    assert.equal(covers,true,'the fixture button must cover its entire underlay');
+    await showMode('mini');
     const firstPoint=await point(.003,.013);
     win.hide();
     back.show();
