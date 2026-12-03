@@ -35,8 +35,15 @@ module.exports=async({win,setMode,state,strategy})=>{
   assert.equal(process.env.RP_ISOLATED_NATIVE_TEST,'1','Native input tests require an isolated test desktop');
   assert.equal(strategy,isWindows?'shape':'pointer','OS test must run the exact production hit path');
   const work=screen.getDisplayMatching(win.getBounds()).workArea;
-  const back=new BrowserWindow({...work,show:false,frame:false,resizable:false,backgroundColor:'#ffffff',webPreferences:{contextIsolation:true,nodeIntegration:false,sandbox:true}});
+  const back=new BrowserWindow({...work,show:false,frame:false,resizable:false,acceptFirstMouse:isMac,backgroundColor:'#ffffff',webPreferences:{contextIsolation:true,nodeIntegration:false,sandbox:true}});
   const wid=isWindows||isMac?null:win.getNativeWindowHandle().readUInt32LE(0);
+  if(isMac){
+    const nativeSetIgnore=win.setIgnoreMouseEvents.bind(win);
+    win.setIgnoreMouseEvents=(ignore,...options)=>{
+      console.log('AppKit mouse routing:',JSON.stringify({ignore,cursor:screen.getCursorScreenPoint(),bounds:win.getContentBounds()}));
+      return nativeSetIgnore(ignore,...options);
+    };
+  }
   const showMode=async(mode)=>{
     setMode(mode);
     await until(()=>win.webContents.executeJavaScript("document.querySelector('[data-mode]:not([hidden])').dataset.mode"),mode,'renderer matches native mode');
@@ -93,7 +100,9 @@ module.exports=async({win,setMode,state,strategy})=>{
     const expectedScale=await win.webContents.executeJavaScript('window.devicePixelRatio');
     if(forcedScale)assert.equal(expectedScale,Number(forcedScale));
     assert.ok(expectedScale>0,'runner must report its effective device pixel ratio');
-    await click(.003,.125);await until(clicks,1,'translucent Mini corner reaches app underneath');
+    await click(.003,.125);
+    if(isMac)console.log('AppKit focus after transparent click:',JSON.stringify({underlay:back.isFocused(),island:win.isFocused(),clicks:await clicks()}));
+    await until(clicks,1,'translucent Mini corner reaches app underneath');
     if(!isWindows&&!isMac){
       // Restore application focus after intentionally clicking the underlay.
       await xdo('windowactivate','--sync',wid);
