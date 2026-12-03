@@ -52,9 +52,26 @@ module.exports=async({win,setMode,state,strategy})=>{
   };
   const clicks=()=>back.webContents.executeJavaScript('window.clicks');
   try{
-    await back.loadURL('data:text/html,<button id="behind" style="position:fixed;inset:0">Browser tab stand-in</button>');
+    await back.loadURL('data:text/html,<button id="behind" style="display:block;position:fixed;inset:0;width:100vw;height:100vh;margin:0">Browser tab stand-in</button>');
     await back.webContents.executeJavaScript("window.clicks=0;document.querySelector('#behind').onclick=()=>window.clicks++;null");
     back.show();
+    const covers=await back.webContents.executeJavaScript("(()=>{const b=document.querySelector('#behind').getBoundingClientRect();return b.x===0&&b.y===0&&b.width===innerWidth&&b.height===innerHeight})()");
+    assert.equal(covers,true,'the fixture button must cover its entire underlay');
+    await showMode('mini');
+    // Positive control: confirm a native click at the exact test point can
+    // reach the fixture before we show the overlay that is under test.
+    if(isWindows){
+      const b=win.getContentBounds();
+      await win.hide();
+      const p=screen.dipToScreenPoint({x:b.x+Math.round(.003*b.width),y:b.y+Math.round(.013*b.height)});
+      await desktopInput('click',p.x,p.y);
+    }else{
+      await xdo('windowlower',wid);
+      await click(.003,.013);
+    }
+    await until(clicks,1,'native input positive control reaches the underlay');
+    await back.webContents.executeJavaScript('window.clicks=0');
+    win.show();
     await showMode('mini');
     const expectedScale=Number(process.argv.find(x=>x.startsWith('--force-device-scale-factor='))?.split('=')[1]||1);
     assert.equal(await win.webContents.executeJavaScript('window.devicePixelRatio'),expectedScale);
